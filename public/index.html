@@ -114,8 +114,8 @@ summary{font-weight:700;cursor:pointer}details p{margin:8px 0 0;color:var(--mut)
   <p style="color:var(--mut)">Leave your name and mobile number. Our team will call you to register the patient and collect the prescription.</p>
   <div class="contact card" id="contact">
    <h3>Contact us</h3>
-   <div id="cphone"></div><div id="cwa"></div><div id="cmail"></div><div id="caddr"></div><div id="chours"></div>
-   <p id="cnone" style="margin:0;color:var(--mut)">Use the form or the chat button to reach our team.</p>
+   <div id="cphone"></div><div id="cmail"></div><div id="caddr"></div><div id="chours"></div>
+   <p id="cnone" style="margin:0;color:var(--mut)">Use the form and our team will call you.</p>
   </div>
  </div>
  <form class="card" id="rf" novalidate>
@@ -131,7 +131,7 @@ summary{font-weight:700;cursor:pointer}details p{margin:8px 0 0;color:var(--mut)
 
 <section id="faq" class="alt"><div class="wrap" style="max-width:820px">
  <h2>Common questions</h2>
- <p class="sub">Can’t find your answer? Ask the chat assistant or request a call.</p>
+ <p class="sub">Can’t find your answer? Request a call and our team will help.</p>
  <details><summary>Who can use this service?</summary><p>Patients in the areas we serve who have a valid doctor’s prescription. Elderly and bed-ridden patients are especially welcome.</p></details>
  <details><summary>Do I have to pay at delivery?</summary><p>No. No payment is collected at the door. Your printed bill shows the value of the medicines you received.</p></details>
  <details><summary>What do I need to register?</summary><p>The patient’s name, a mobile number, the full address with village or ward, and a clear photo or PDF of the doctor’s prescription.</p></details>
@@ -149,7 +149,6 @@ fetch("/api/public").then(r=>r.json()).then(j=>{
  const s=j.settings||{},d=v=>String(v||"").replace(/\D/g,"");let any=false;
  const put=(id,label,html)=>{if(!html)return;$(id).innerHTML="<b>"+label+"</b>"+html;any=true};
  if(s.phone)put("#cphone","Phone",`<a href="tel:${esc(d(s.phone))}">${esc(s.phone)}</a>`);
- if(d(s.whatsapp).length>=10)put("#cwa","WhatsApp",`<a href="https://wa.me/${d(s.whatsapp).length==10?"91"+d(s.whatsapp):d(s.whatsapp)}" target="_blank" rel="noopener">${esc(s.whatsapp)}</a>`);
  if(s.email)put("#cmail","Email",`<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`);
  if(s.address)put("#caddr","Address",esc(s.address).replace(/\n/g,"<br>"));
  if(s.hours)put("#chours","Office hours",esc(s.hours));
@@ -168,7 +167,6 @@ $("#rf").addEventListener("submit",async e=>{
  finally{b.disabled=false}
 });
 </script>
-<script src="/chat.js" defer></script>
 
 <!-- L R TECHNOLOGY credit -->
 <style>
