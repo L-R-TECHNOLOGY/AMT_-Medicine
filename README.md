@@ -2,10 +2,7 @@
 
 Medicine delivery service of Ansuman Memorial Trust.
 
-| Page | What it is |
-|---|---|
-| `/` | Public home page with how it works, a call-back form, FAQ and the chat assistant |
-| `/admin` | MediDesk staff app: patients, prescriptions and orders, inventory, invoices, delivery app, reports, activity log, locations, staff and roles, website enquiries |
+Opening the site (`/` or `/admin`) goes straight to the MediDesk login. After login: patients (registered by Aadhaar), prescriptions and orders, inventory, invoices, delivery app, reports, activity log, locations, staff and roles.
 
 ## Logins
 
@@ -16,8 +13,8 @@ Super Admin: **admin / Demo**. The other demo staff accounts (entry, medicine, s
 - `server.mjs` (Node 22, no framework) serves `public/` and a small API.
 - All MediDesk data is one JSON document shared by every staff member (`/api/state`). Each save carries a version number; if two people save at the same moment, the second one gets the latest data and is asked to repeat the step.
 - Prescription files and delivery photos are uploaded to `/api/file` and can only be opened by signed-in staff.
-- Only the Super Admin receives staff passwords, edits staff, locations and home page details, or sees enquiries.
-- Data is stored in Cloud Storage at `gs://lr-technology-sites-data/amt-medidesk/` (`medidesk.json`, `enquiries.json`, `files/`, `config/auth-secret.json`). Without `BLOB_BUCKET` it uses `./.data` for local testing.
+- Only the Super Admin receives staff passwords and edits staff and locations.
+- Data is stored in Cloud Storage at `gs://lr-technology-sites-data/amt-medidesk/` (`medidesk.json`, `files/`, `config/auth-secret.json`). Without `BLOB_BUCKET` it uses `./.data` for local testing.
 
 ## Run locally
 

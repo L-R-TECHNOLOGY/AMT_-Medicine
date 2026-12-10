@@ -1,9 +1,7 @@
 // Ansuman Memorial Trust – MediDesk web server (Cloud Run).
-//   /            public home page (public/index.html)
-//   /admin       MediDesk staff app (public/admin/index.html)
+//   / and /admin MediDesk staff app with its login (public/admin/index.html)
 //   /api/login, /api/logout, /api/state   staff login and the shared MediDesk data
 //   /api/file    prescription files and delivery photos (staff only)
-//   /api/public, /api/enquiries           home page details and call-back requests
 // Data lives in Cloud Storage (gs://$BLOB_BUCKET/amt-medidesk/...). Without BLOB_BUCKET it uses ./.data (local testing).
 // Run with --max-instances 1: the data is cached in memory and saved one change at a time.
 import http from "node:http";
@@ -199,58 +197,13 @@ async function stateApi(req, res, p) {
     if (!buf) return send(res, 404, "Not found");
     return send(res, 200, buf, { "Content-Type": TYPES["." + fm[2]], "Cache-Control": "private, max-age=86400" });
   }
-  // Call-back requests from the home page and chat.
-  if (p === "/api/enquiries" && req.method === "GET") {
-    if (!isAdmin(u)) return json(res, 403, { error: "Super Admin only" });
-    return json(res, 200, { list: (await getJSON("enquiries.json")) || [] });
-  }
-  if (p === "/api/enquiries" && req.method === "PATCH") {
-    if (!isAdmin(u)) return json(res, 403, { error: "Super Admin only" });
-    const b = (await readJSON(req, 10e3)) || {};
-    return serial(async () => {
-      let list = (await getJSON("enquiries.json")) || [];
-      if (b.del) list = list.filter((x) => x.id !== b.id);
-      else list.forEach((x) => { if (x.id === b.id) { x.status = clip(b.status, 30); x.note = clip(b.note, 500); } });
-      await setJSON("enquiries.json", list);
-      return json(res, 200, { list });
-    });
-  }
   return json(res, 404, { error: "Not found" });
-}
-
-/* ---------------- public API ---------------- */
-const ENQ = new Map(); // 5 requests per IP per hour
-async function publicApi(req, res, p) {
-  if (p === "/api/public" && req.method === "GET") {
-    const d = (await getDB()).data;
-    const areas = [];
-    for (const [st, dist] of Object.entries(d.loc || {})) for (const di of Object.keys(dist || {})) areas.push(di + ", " + st);
-    return json(res, 200, { settings: d.settings || {}, areas });
-  }
-  if (p === "/api/enquiries" && req.method === "POST") {
-    const ip = ipOf(req), e = ENQ.get(ip);
-    if (e && e.n >= 5 && Date.now() - e.t < 3600e3) return json(res, 429, { error: "Too many requests. Please call us instead." });
-    if (!e || Date.now() - e.t > 3600e3) ENQ.set(ip, { n: 1, t: Date.now() }); else e.n++;
-    const b = (await readJSON(req, 20e3)) || {};
-    const name = clip(b.name, 80), mobile = String(b.mobile ?? "").replace(/\D/g, "").slice(-10);
-    if (!name || mobile.length !== 10) return json(res, 400, { error: "Please give your name and a 10-digit mobile number" });
-    const item = { id: crypto.randomBytes(6).toString("hex"), t: new Date().toISOString(), name, mobile,
-      area: clip(b.area, 120), need: clip(b.need, 60), msg: clip(b.msg, 1000), source: b.source === "chat" ? "chat" : "form",
-      chat: Array.isArray(b.chat) ? b.chat.slice(-40).map((m) => [m[0] === "u" ? "u" : "b", clip(m[1], 600)]) : undefined, status: "New" };
-    await serial(async () => {
-      const list = (await getJSON("enquiries.json")) || [];
-      list.unshift(item);
-      await setJSON("enquiries.json", list.slice(0, 2000));
-    });
-    return json(res, 200, { ok: true });
-  }
-  return null;
 }
 
 /* ---------------- static files ---------------- */
 const url = (req) => new URL(req.url, "http://x");
 async function serveStatic(req, res, p) {
-  if (p === "/admin") p = "/admin/index.html";
+  if (p === "/" || p === "/index.html" || p === "/admin") p = "/admin/index.html";
   if (p.endsWith("/")) p += "index.html";
   const f = path.join(ROOT, path.normalize(decodeURIComponent(p)).replace(/^([/\\])+/, ""));
   if (!f.startsWith(ROOT + path.sep)) return send(res, 400, "Bad path");
@@ -263,7 +216,7 @@ async function serveStatic(req, res, p) {
     if (req.method === "HEAD") return res.end();
     fs.createReadStream(f).pipe(res);
   } catch {
-    send(res, 404, "<!DOCTYPE html><meta charset=utf-8><title>Not found</title><p style='font-family:sans-serif;padding:40px'>Page not found. <a href='/'>Go to the home page</a></p>", { "Content-Type": "text/html; charset=utf-8" });
+    send(res, 404, "<!DOCTYPE html><meta charset=utf-8><title>Not found</title><p style='font-family:sans-serif;padding:40px'>Page not found. <a href='/'>Go to the MediDesk login</a></p>", { "Content-Type": "text/html; charset=utf-8" });
   }
 }
 
@@ -274,7 +227,6 @@ http.createServer(async (req, res) => {
       // Block cross-site form posts: API writes must come from this site.
       if (req.method !== "GET" && req.headers.origin && new URL(req.headers.origin).host !== req.headers.host)
         return json(res, 403, { error: "Not allowed" });
-      if ((await publicApi(req, res, p)) !== null) return;
       return await stateApi(req, res, p);
     }
     if (req.method !== "GET" && req.method !== "HEAD") return send(res, 405, "Method not allowed");
