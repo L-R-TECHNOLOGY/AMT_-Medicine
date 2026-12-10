@@ -164,16 +164,17 @@ body.mob .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 <main id="main"></main>
 </div>
 <script>
-const LOC={"Bihar":{"Patna":{"Danapur":{"Danapur Block":{"Zone 1":{"Khagaul":["Khagaul Ward 1","Khagaul Ward 2"],"Shahpur":["Shahpur Village"]},"Zone 2":{"Naubatpur":["Naubatpur Village"]}}}}},
-"West Bengal":{"Nadia":{"Krishnanagar":{"Krishnanagar Block":{"Zone A":{"Dhubulia":["Dhubulia Village"]}}}}}};
-const LV=["State","District","Vidhansabha","Block","Zone","Panchayat","Village / Ward"];
+/* Locations of Dharmasala Vidhansabha (Jajpur, Odisha): blocks, zones and panchayats as listed on mladharmasala.in. Villages and wards are added as they are used. */
+const LOC={"Odisha":{"Jajpur":{"Dharmasala":{"Dharmasala":{"Zone-11":{"Raichhanda":[],"Rekhideipur":[],"Endalaba":[],"Kabatabandha":[],"Madhusudanpur":[],"Chakradharpur":[],"Marjitapur":[],"Anjira":[],"Talajanga":[]},"Zone-12":{"Jenapur":[],"Brundadeipur":[],"Sahanidhia":[],"Purunaboulamala":[],"Madhupurgarh":[],"Mahisara":[],"Samparu":[],"Antia":[],"Kamgarh":[]},"Zone-13":{"Taranjia":[],"Pakhara":[],"Aruha":[],"Thanual":[],"Gangadharpur":[],"Haridashpur":[],"Neulpur":[],"Kantigadia":[],"Khetrapal":[],"Kumari":[]},"Zone-14":{"Jaraka":[],"Chahata":[],"Sunduria":[],"Abhayapur":[],"Choramuhna":[],"Kaima":[],"Patapur":[],"Mirzapur":[],"Bhabanipur":[]},"Zone-15":{"Uttarpratap":[],"Deoda":[],"Mangalpur":[],"Kotapur":[],"Arhabal":[],"Kadampal":[],"Patunia":[],"Areikana":[]}},"Rasulpur":{"Zone-34/35":{"Barabati":[],"Kalana":[],"Singapur":[],"Odisho":[],"Sribantapur":[],"Jabara":[],"Nathuabar":[],"Rahamba":[],"Rasulpur":[]}}}}}};
+const LV=["State","District","Vidhansabha","Block","Zone","Panchayat","Village","Ward"];
+const wl=w=>w?(/ward/i.test(w)?w:"Ward "+w):"";
 const ROLES={"Super Admin":["dash","register","orders","invoices","inventory","delivery","reports","track","locations","staff"],"Entry Operator":["dash","register","patients"],"Medicine Team":["dash","orders","invoices","inventory"],"Delivery Supervisor":["dash","orders","invoices","reports"],"Delivery Boy":["dash","delivery"],"Accountant":["dash","reports","orders","invoices"]};
 const IC={dash:"📊",register:"📝",patients:"🧑‍🤝‍🧑",orders:"💊",inventory:"📦",delivery:"🛵",reports:"📈",staff:"🔐",track:"🕒",locations:"📍",invoices:"🧾"};
 const NAMES={dash:"Dashboard",register:"Register patient",patients:"Patients",orders:"Prescriptions & orders",inventory:"Inventory",delivery:"Delivery app",reports:"Reports",staff:"Staff & roles",track:"Activity tracking",locations:"Locations",invoices:"Invoices"};
 const FLOW=["Pending Verification","Verified","Packed","Assigned","Out for Delivery","Delivered"];
 const boys=()=>S.staff.filter(x=>x.role=="Delivery Boy").map(x=>x.name);
 const today=()=>new Date().toISOString().slice(0,10);
-const seed=()=>({patients:[{id:"P-0001",name:"Sita Devi",mobile:"9876500011",age:62,gender:"Female",loc:["Bihar","Patna","Danapur","Danapur Block","Zone 1","Khagaul","Khagaul Ward 1"],addr:"Near water tank, Khagaul",date:today()}],
+const seed=()=>({patients:[{id:"P-0001",name:"Sita Devi",mobile:"9876500011",age:62,gender:"Female",loc:["Odisha","Jajpur","Dharmasala","Dharmasala","Zone-11","Raichhanda","Raichhanda","Ward 1"],addr:"Near water tank, Raichhanda",date:today()}],
 orders:[{id:"MED-2026-0001",pid:"P-0001",doctor:"Dr. A. Sinha",clinic:"City Clinic",rx:"prescription-sita.jpg",status:"Pending Verification",items:[],boy:"",proof:null,log:[["Registered",today()]]}],
 meds:[{id:"M-001",name:"Paracetamol 500 mg",batch:"PA2301",mfr:"Cipla",exp:"2027-08-31",buy:1.2,sell:2,stock:500,min:100},{id:"M-002",name:"Metformin 500 mg",batch:"MF2210",mfr:"Sun Pharma",exp:"2027-03-31",buy:1.8,sell:3,stock:90,min:100},{id:"M-003",name:"Amoxicillin 250 mg",batch:"AM2105",mfr:"Alkem",exp:"2026-10-31",buy:4,sell:6,stock:60,min:50}]});
 /* Shared data: kept on the server (/api/state) so every staff member sees the same patients, orders and stock. */
@@ -191,7 +192,8 @@ function nextSid(r){const pre="AMT-"+(RCODE[r]||"ST")+"-";const n=Math.max(0,...
 const loginTaken=(u,except)=>S.staff.some(y=>y!==except&&(y.u==u||String(y.sid||"").toLowerCase()==u));
 function apply(j){SV=j.v;S=j.data||{};if(j.me){user=j.me;role=user.role}
  if(!S.patients){const k=S.staff,l=S.loc;Object.assign(S,seed());S.staff=k;if(l)S.loc=l;dirty=true}
- if(!S.loc){S.loc=JSON.parse(JSON.stringify(LOC));dirty=true}
+ if(!S.loc||S.locV!==2){S.loc=JSON.parse(JSON.stringify(LOC));S.wards=S.wards||{};S.locV=2;dirty=true;(S.patients||[]).forEach(p=>{if(p.name=="Sita Devi"&&p.loc&&p.loc[0]=="Bihar"){p.loc=["Odisha","Jajpur","Dharmasala","Dharmasala","Zone-11","Raichhanda","Raichhanda","Ward 1"];p.addr="Near water tank, Raichhanda"}})}
+ S.wards=S.wards||{};
  S.patients.forEach(p=>{if(!p.pun){p.pun=newPun();dirty=true}});
  if(role=="Super Admin")(S.staff||[]).forEach(x=>{if(!x.sid){x.sid=nextSid(x.role);dirty=true}});
  if(user&&S.staff){const me=S.staff.find(x=>x.u==user.u);if(me)user.sid=me.sid}
@@ -347,22 +349,32 @@ function register(){
  <label class="f">Alternative mobile<input id="m2" inputmode="numeric" maxlength="10"></label><label class="f">Age<input id="a" type="number" min="0" max="120"></label>
  <label class="f">Gender<select id="g"><option>Female</option><option>Male</option><option>Other</option></select></label>
  </div>
- <h3>Location</h3><div class="grid two">${LV.map((l,i)=>`<label class="f">${l}<select class="lv" data-l="${i}" ${i?"disabled":""}>${i?opts([],"Select "+LV[i-1]+" first"):opts(Object.keys(S.loc),"Select state")}</select></label>`).join("")}</div>
+ <h3>Location</h3><div class="grid two">${[0,1,2,3,4,5].map(i=>`<label class="f lvw" data-l="${i}">${LV[i]}<select class="lv" data-l="${i}" ${i?"disabled":""}>${i?opts([],"Select "+LV[i-1].toLowerCase()+" first"):opts(Object.keys(S.loc),"Select state")}</select></label>`).join("")}<label class="f">Village<input id="vil" list="vil-dl" maxlength="80" autocomplete="off" disabled placeholder="Select panchayat first"><datalist id="vil-dl"></datalist></label><label class="f">Ward <span class="mut" style="font-weight:400">(optional)</span><input id="wrd" list="wrd-dl" maxlength="40" autocomplete="off" disabled placeholder="Select panchayat first"><datalist id="wrd-dl"></datalist></label></div>
  <label class="f">Full address<textarea id="ad" rows="2"></textarea></label>
  <h3>Prescription</h3><div class="grid two"><label class="f">Upload image or PDF<input id="rx" type="file" accept="image/*,.pdf" multiple></label><label class="f">Prescription date<input id="rd" type="date" value="${today()}"></label><label class="f">Doctor name<input id="dr"></label><label class="f">Hospital or clinic<input id="cl"></label></div>
  <label class="f">Remarks<textarea id="rm" rows="2"></textarea></label>
  <button class="b" id="sv">Save patient & create order</button></form>`;
 }
 function bindReg(){
- const L=[...document.querySelectorAll(".lv")];
+ const L=[...document.querySelectorAll(".lv")],V=$("#vil"),W=$("#wrd");
  const node=i=>{let n=S.loc;for(let k=0;k<i;k++){n=n[L[k].value];if(!n)return null}return n};
- L.forEach((s,i)=>s.onchange=()=>{for(let k=i+1;k<L.length;k++){L[k].disabled=true;L[k].innerHTML=opts([],"Select "+LV[k-1]+" first")}
-  if(i<6&&s.value){const n=node(i+1);const items=Array.isArray(n)?n:Object.keys(n);L[i+1].disabled=false;L[i+1].innerHTML=opts(items,"Select "+LV[i+1].toLowerCase())}});
+ const wkey=()=>L.map(s=>s.value).join("|");
+ // Village and ward: pick a saved name or type a new one (it is saved for next time)
+ const setVW=()=>{const ok=L.every(s=>s.value);V.disabled=W.disabled=!ok;if(!ok){V.value=W.value="";V.placeholder=W.placeholder="Select panchayat first";$("#vil-dl").innerHTML=$("#wrd-dl").innerHTML="";return}
+  const vs=node(6)||[],ws=S.wards[wkey()]||[];$("#vil-dl").innerHTML=vs.map(v=>`<option value="${esc(v)}">`).join("");$("#wrd-dl").innerHTML=ws.map(v=>`<option value="${esc(v)}">`).join("");
+  V.placeholder=vs.length?"Choose or type the village ("+vs.length+" saved)":"Type the village name";W.placeholder=ws.length?"Choose or type the ward ("+ws.length+" saved)":"Type the ward, e.g. Ward 3"};
+ L.forEach((s,i)=>s.onchange=()=>{for(let k=i+1;k<L.length;k++){L[k].disabled=true;L[k].innerHTML=opts([],"Select "+LV[k-1].toLowerCase()+" first")}
+  if(i<5&&s.value){const n=node(i+1);const items=n?(Array.isArray(n)?n:Object.keys(n)):[];L[i+1].disabled=false;L[i+1].innerHTML=opts(items,"Select "+LV[i+1].toLowerCase())}
+  V.value="";W.value="";setVW()});
+ // State and District are fixed (one choice each), so they are filled in and hidden; a single Vidhansabha is filled in too
+ const auto=()=>{for(let i=0;i<3;i++){const s=L[i];if(!s.disabled&&!s.value&&s.options.length==2){s.value=s.options[1].value;s.onchange()}}
+  for(const i of [0,1])document.querySelector(`.lvw[data-l="${i}"]`).style.display=L[i].options.length==2&&L[i].value?"none":""};
+ auto();setVW();
  // Aadhaar lookup: an existing patient's details are filled in, with their help history.
  const A=$("#aad"),X=$("#aadx");let filled=false;
  const fill=p=>{$("#n").value=p.name||"";$("#m").value=p.mobile||"";$("#m2").value=p.mobile2||"";$("#a").value=p.age||"";$("#g").value=p.gender||"Female";$("#ad").value=p.addr||"";
-  (p.loc||[]).forEach((v,i)=>{const s=L[i];if(!s||s.disabled)return;if([...s.options].some(o=>o.value==v)){s.value=v;s.onchange()}});filled=true};
- const unfill=()=>{if(!filled)return;["n","m","m2","a","ad"].forEach(k=>$("#"+k).value="");$("#g").value="Female";L[0].value="";L[0].onchange();filled=false};
+  (p.loc||[]).slice(0,6).forEach((v,i)=>{const s=L[i];if(!s||s.disabled)return;if([...s.options].some(o=>o.value==v)){s.value=v;s.onchange()}});if(!V.disabled){V.value=(p.loc||[])[6]||"";W.value=(p.loc||[])[7]||""}filled=true};
+ const unfill=()=>{if(!filled)return;["n","m","m2","a","ad"].forEach(k=>$("#"+k).value="");$("#g").value="Female";L[0].value="";L[0].onchange();auto();filled=false};
  A.oninput=()=>{const v=aadClean(A.value);X.innerHTML="";
   if(v.length<12){unfill();return}
   if(!aadOk(v)){unfill();X.innerHTML='<p class="err" style="margin:-4px 0 12px">This is not a valid Aadhaar number. Please check the digits.</p>';return}
@@ -374,11 +386,14 @@ function bindReg(){
   const n=$("#n").value.trim(),m=$("#m").value.trim(),m2=$("#m2").value.trim();
   if(!n||!/^\d{10}$/.test(m))return toast("Enter a name and a 10-digit mobile number");
   if(m2&&!/^\d{10}$/.test(m2))return toast("Alternative mobile must be 10 digits");
-  if(L.some(s=>!s.value))return toast("Complete every location level");
+  if(L.some(s=>!s.value))return toast("Choose the block, zone and panchayat");
+  const vl=node(6)||[],wk=wkey(),wa=S.wards[wk]||[],same=(a,x)=>a.find(y=>y.toLowerCase()==x.toLowerCase());
+  let vil=V.value.trim(),wrd=W.value.trim();if(!vil){V.focus();return toast("Enter the village")}vil=same(vl,vil)||vil;wrd=wrd?(same(wa,wrd)||wrd):"";
   if(!$("#rx").files.length)return toast("Upload at least one prescription");
   const B=$("#sv");B.disabled=true;B.textContent="Uploading prescription…";let rxf;
   try{rxf=await Promise.all([...$("#rx").files].map(upRx))}catch(e){B.disabled=false;B.textContent="Save patient & create order";return toast(e.message&&!/fetch/i.test(e.message)?e.message:"Could not upload the prescription. Check the internet and try again.")}
-  const oid="MED-2026-"+String(S.orders.length+1).padStart(4,"0"),det={name:n,mobile:m,mobile2:m2,age:$("#a").value,gender:$("#g").value,loc:L.map(s=>s.value),addr:$("#ad").value};
+  const oid="MED-2026-"+String(S.orders.length+1).padStart(4,"0"),det={name:n,mobile:m,mobile2:m2,age:$("#a").value,gender:$("#g").value,loc:[...L.map(s=>s.value),vil,wrd],addr:$("#ad").value};
+  if(Array.isArray(vl)&&!vl.includes(vil))vl.push(vil);if(wrd&&!wa.includes(wrd))S.wards[wk]=[...wa,wrd];
   let p=S.patients.find(x=>x.aad==ad);const old=!!p;
   if(p)Object.assign(p,det);else{p={id:"P-"+String(S.patients.length+1).padStart(4,"0"),pun:newPun(),aad:ad,...det,date:today()};S.patients.push(p)}
   S.orders.push({id:oid,pid:p.id,doctor:$("#dr").value,clinic:$("#cl").value,rxDate:$("#rd").value,remarks:$("#rm").value.trim(),rx:[...$("#rx").files].map(f=>f.name).join(", "),rxf,status:"Pending Verification",items:[],boy:"",proof:null,log:[[(old?"New order for existing patient, by ":"Registered by ")+role,new Date().toLocaleString()]]});
@@ -386,7 +401,7 @@ function bindReg(){
  };
 }
 function patients(){if(pkey)return patientReport();
- return `<h1>Patients</h1><div class="card tw"><table><tr><th>ID</th><th>Name</th><th>Aadhaar</th><th>Mobile</th><th>Panchayat</th><th>Block</th><th>Registered</th><th>Unique no.</th><th></th></tr>${S.patients.map(p=>`<tr><td>${p.id}</td><td>${esc(p.name)}</td><td>${aadMask(p.aad)}</td><td>${esc(p.mobile)}</td><td>${esc(p.loc[5])}</td><td>${esc(p.loc[3])}</td><td>${p.date}</td><td>${fpun(p)}</td><td><button class="b s" data-a="prep" data-i="${p.id}">Report</button></td></tr>`).join("")}</table></div>`;
+ return `<h1>Patients</h1><div class="card tw"><table><tr><th>ID</th><th>Name</th><th>Aadhaar</th><th>Mobile</th><th>Village / Ward</th><th>Panchayat</th><th>Block</th><th>Registered</th><th>Unique no.</th><th></th></tr>${S.patients.map(p=>`<tr><td>${p.id}</td><td>${esc(p.name)}</td><td>${aadMask(p.aad)}</td><td>${esc(p.mobile)}</td><td>${esc(p.loc[6]||"")}<br><span class="mut">${esc(wl(p.loc[7]))}</span></td><td>${esc(p.loc[5])}</td><td>${esc(p.loc[3])}</td><td>${p.date}</td><td>${fpun(p)}</td><td><button class="b s" data-a="prep" data-i="${p.id}">Report</button></td></tr>`).join("")}</table></div>`;
 }
 
 function orders(){if(sel==null)return ordDash();return ordersOld()}
@@ -423,8 +438,11 @@ function act(a,i,j){if(a!="prof")pmenu=false;
  else if(a=="dd"){dkey=i}
  else if(a=="dback"){dkey=null}
  else if(a=="gorder"){view="orders";sel=+i;dkey=null}
- else if(a=="addloc"){const L=+$("#ll").value,P=[...document.querySelectorAll(".pl")].map(s=>s.value);if(P.some(v=>!v))return toast("Choose every level above first");const nm=$("#ln").value.split(",").map(s=>s.trim()).filter(Boolean);if(!nm.length)return toast("Type a name to add");let n=S.loc;for(const v of P)n=n[v];let c=0;nm.forEach(x=>{if(L==6){if(!n.includes(x)){n.push(x);c++}}else if(!(x in n)){n[x]=L==5?[]:{};c++}});if(!c)return toast("Already added");logAct("Added "+LV[L]+": "+nm.join(", "));toast(c+" "+LV[L]+" added")}
- else if(a=="delloc"){const p=JSON.parse(decodeURIComponent(i));if(S.patients.some(q=>p.every((v,k)=>q.loc[k]==v)))return toast("Patients are registered here, so it can’t be deleted");dlg("Delete "+p[p.length-1]+" and everything under it?",()=>{let n=S.loc;for(let k=0;k<p.length-1;k++)n=n[p[k]];if(Array.isArray(n))n.splice(n.indexOf(p[p.length-1]),1);else delete n[p[p.length-1]];logAct("Deleted "+LV[p.length-1]+": "+p[p.length-1]);save();shell();toast("Deleted")});return}
+ else if(a=="addloc"){const L=+$("#ll").value,P=[...document.querySelectorAll(".pl")].map(s=>s.value);if(P.some(v=>!v))return toast("Choose every level above first");const nm=$("#ln").value.split(",").map(s=>s.trim()).filter(Boolean);if(!nm.length)return toast("Type a name to add");let c=0;
+  if(L==7){const k=P.join("|"),w=S.wards[k]=S.wards[k]||[];nm.forEach(x=>{if(!w.includes(x)){w.push(x);c++}})}
+  else{let n=S.loc;for(const v of P)n=n[v];nm.forEach(x=>{if(L==6){if(!n.includes(x)){n.push(x);c++}}else if(!(x in n)){n[x]=L==5?[]:{};c++}})}if(!c)return toast("Already added");logAct("Added "+LV[L]+": "+nm.join(", "));toast(c+" "+LV[L]+" added")}
+ else if(a=="delward"){const [k,w]=JSON.parse(decodeURIComponent(i)),pp=k.split("|");if(S.patients.some(q=>pp.every((v,x)=>q.loc[x]==v)&&q.loc[7]==w))return toast("Patients are registered in this ward, so it can’t be deleted");dlg("Delete ward "+w+"?",()=>{S.wards[k]=(S.wards[k]||[]).filter(x=>x!=w);logAct("Deleted Ward: "+w);save();shell();toast("Deleted")});return}
+ else if(a=="delloc"){const p=JSON.parse(decodeURIComponent(i));if(S.patients.some(q=>p.every((v,k)=>q.loc[k]==v)))return toast("Patients are registered here, so it can’t be deleted");dlg("Delete "+p[p.length-1]+" and everything under it?",()=>{let n=S.loc;for(let k=0;k<p.length-1;k++)n=n[p[k]];if(Array.isArray(n))n.splice(n.indexOf(p[p.length-1]),1);else delete n[p[p.length-1]];const pre=p.join("|");Object.keys(S.wards).forEach(k=>{if(k==pre||k.startsWith(pre+"|"))delete S.wards[k]});logAct("Deleted "+LV[p.length-1]+": "+p[p.length-1]);save();shell();toast("Deleted")});return}
  else if(a=="gmanual"){const m=($("#gman").value||"").match(/(-?\d{1,3}\.\d+)[,\s]+(-?\d{1,3}\.\d+)/);if(!m)return toast("Enter latitude and longitude, like 25.5941, 85.1376");const la=+m[1],lo=+m[2];if(Math.abs(la)>90||Math.abs(lo)>180)return toast("Those coordinates are not valid");gpsv[i]=la.toFixed(5)+", "+lo.toFixed(5)+" [entered manually]";const e=$("#gp");if(e)e.textContent=gpsv[i];toast("Coordinates saved");if(document.body.classList.contains("mob"))shell();return}
  else if(a=="invopen"){const od=S.orders.find(x=>x.id==i);if(od){const v=mkInv(od);ikey=v.no;view="invoices"}}
  else if(a=="invback"){ikey=null}
@@ -499,7 +517,7 @@ function mobApp(){
 function mCard({o,i},open){
  const p=pat(o.pid),lc=p.loc||[],tel=String(p.mobile||"").replace(/\D/g,""),map="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([p.addr,lc[6],lc[5],lc[3],lc[1]].filter(Boolean).join(", "));
  let x=`<div class="mcard ${open?"sel":""}"><div class="mrow"><span class="mid">${o.id}</span>${pillOf(o.status)}</div><div class="mname">${esc(p.name)}</div>
- <div class="maddr"><span>📍</span><span>${esc(p.addr||"")}${p.addr?"<br>":""}${esc([lc[6],lc[5],lc[3]].filter(Boolean).join(", "))}</span></div>
+ <div class="maddr"><span>📍</span><span>${esc(p.addr||"")}${p.addr?"<br>":""}${esc([lc[6],wl(lc[7]),lc[5]+" GP",lc[3]+" block"].filter(x=>x&&!/^(undefined|) /.test(x)).join(", "))}</span></div>
  <div class="mchips"><span class="mchip">💊 ${o.items.length} medicine${o.items.length==1?"":"s"}</span><span class="mchip g">🙏 No payment to collect</span></div>
  <div class="mbtns">${tel?`<a class="mbtn call" href="tel:${tel}">📞 Call</a>`:""}<a class="mbtn nav" target="_blank" rel="noopener" href="${map}">🧭 Navigate</a>`;
  if(o.status=="Assigned")x+=`<button class="mbtn go" data-a="accept" data-i="${i}">✔️ Accept delivery</button>`;
@@ -541,7 +559,7 @@ function addMed(){
 
 function csv(name,rows){const txt=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");return saveFile(name,txt,"text/csv");const b=new Blob([rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n")],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click()}
 function by(k){const m={};S.patients.forEach(p=>{m[p.loc[k]]=(m[p.loc[k]]||0)+1});return Object.entries(m)}
-window.exp=k=>{if(k=="o2")csv("prescriptions-and-orders.csv",[["Order","Date","Patient","Unique no.","Mobile","State","District","Vidhansabha","Block","Zone","Panchayat","Village/Ward","Address","Doctor","Clinic","Prescription file","Prescription status","Medicines","Bill","Order status","Delivery boy","Delivered on","GPS"],...S.orders.map(o=>{const p=pat(o.pid),l=p.loc||[];return [o.id,p.date,p.name,fpun(p),p.mobile,...[0,1,2,3,4,5,6].map(k=>l[k]||""),p.addr,o.doctor||"",o.clinic||"",o.rx,rxs(o),meds2(o),total(o).toFixed(2),o.status,o.boy||"",o.proof?o.proof.time:"",o.proof?o.proof.gps:""]})]);else if(k=="i")csv("inventory-report.csv",[["ID","Medicine","Batch","Manufacturer","Expiry","Purchase","Selling","Stock","Minimum","Status"],...S.meds.map(m=>[m.id,m.name,m.batch,m.mfr,m.exp,m.buy,m.sell,m.stock,m.min,m.exp<today()?"Expired":m.stock<=m.min?"Low stock":"OK"])]);else if(k=="t")csv("activity-log.csv",[["Time","User","Name","Role","Action","Order"],...(S.activity||[]).map(a=>[ft(a.t),a.u,a.name,a.role,a.action,a.ref])]);else if(k=="p")csv("patient-wise-report.csv",[["Unique no.","Patient","Mobile","Order","Date","Medicine","Qty","Days","Status"],...S.orders.flatMap(o=>{const p=pat(o.pid);return o.items.length?o.items.map(i=>[fpun(p),p.name,p.mobile,o.id,dateOf(o),i.name,i.qty,i.days||"",o.status]):[[fpun(p),p.name,p.mobile,o.id,dateOf(o),"","","",o.status]]})]);else if(k=="o")csv("orders.csv",[["Order","Patient","Status","Total","Delivery boy"],...S.orders.map(o=>[o.id,pat(o.pid).name,o.status,total(o),o.boy])]);else csv("patients-by-"+LV[k]+".csv",[[LV[k],"Patients"],...by(k)])};
+window.exp=k=>{if(k=="o2")csv("prescriptions-and-orders.csv",[["Order","Date","Patient","Unique no.","Mobile","State","District","Vidhansabha","Block","Zone","Panchayat","Village","Ward","Address","Doctor","Clinic","Prescription file","Prescription status","Medicines","Bill","Order status","Delivery boy","Delivered on","GPS"],...S.orders.map(o=>{const p=pat(o.pid),l=p.loc||[];return [o.id,p.date,p.name,fpun(p),p.mobile,...[0,1,2,3,4,5,6,7].map(k=>l[k]||""),p.addr,o.doctor||"",o.clinic||"",o.rx,rxs(o),meds2(o),total(o).toFixed(2),o.status,o.boy||"",o.proof?o.proof.time:"",o.proof?o.proof.gps:""]})]);else if(k=="i")csv("inventory-report.csv",[["ID","Medicine","Batch","Manufacturer","Expiry","Purchase","Selling","Stock","Minimum","Status"],...S.meds.map(m=>[m.id,m.name,m.batch,m.mfr,m.exp,m.buy,m.sell,m.stock,m.min,m.exp<today()?"Expired":m.stock<=m.min?"Low stock":"OK"])]);else if(k=="t")csv("activity-log.csv",[["Time","User","Name","Role","Action","Order"],...(S.activity||[]).map(a=>[ft(a.t),a.u,a.name,a.role,a.action,a.ref])]);else if(k=="p")csv("patient-wise-report.csv",[["Unique no.","Patient","Mobile","Order","Date","Medicine","Qty","Days","Status"],...S.orders.flatMap(o=>{const p=pat(o.pid);return o.items.length?o.items.map(i=>[fpun(p),p.name,p.mobile,o.id,dateOf(o),i.name,i.qty,i.days||"",o.status]):[[fpun(p),p.name,p.mobile,o.id,dateOf(o),"","","",o.status]]})]);else if(k=="o")csv("orders.csv",[["Order","Patient","Status","Total","Delivery boy"],...S.orders.map(o=>[o.id,pat(o.pid).name,o.status,total(o),o.boy])]);else csv("patients-by-"+LV[k]+".csv",[[LV[k],"Patients"],...by(k)])};
 function logAct(action,ref){S.activity=S.activity||[];S.activity.push({t:new Date().toISOString(),u:user?user.u:"",name:user?user.name:"",role:role,action,ref:ref||""});if(S.activity.length>2000)S.activity.shift()}
 let tf={u:"",d:""};
 const ft=t=>new Date(t).toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"});
@@ -585,7 +603,7 @@ function patientReport(){
 function reports(){if(pkey)return patientReport();
  const t=(k)=>`<div class="card"><h3>${LV[k]}-wise patients</h3>${by(k).map(([a,b])=>`<div class="row" style="justify-content:space-between"><span>${esc(a)}</span><b>${b}</b></div>`).join("")}<button class="b s" style="margin-top:8px" onclick="exp(${k})">Download CSV</button></div>`;
  const dl=S.orders.filter(o=>o.status=="Delivered").length,fl=S.orders.filter(o=>o.status.startsWith("Failed")).length;
- return `<h1>Reports</h1><p class="mut">CSV opens in Excel. Use Print to save any page as PDF.</p><div class="card" style="margin-bottom:14px"><h3>Patient-wise report</h3><input id="ps" placeholder="Search by name, mobile, Aadhaar or unique number" oninput="psearch(this.value)" style="margin-bottom:10px"><div id="pt">${ptable("")}</div><button class="b s" style="margin-top:10px" onclick="exp('p')">Download CSV</button></div><div class="grid two">${t(1)}${t(2)}${t(3)}${t(5)}
+ return `<h1>Reports</h1><p class="mut">CSV opens in Excel. Use Print to save any page as PDF.</p><div class="card" style="margin-bottom:14px"><h3>Patient-wise report</h3><input id="ps" placeholder="Search by name, mobile, Aadhaar or unique number" oninput="psearch(this.value)" style="margin-bottom:10px"><div id="pt">${ptable("")}</div><button class="b s" style="margin-top:10px" onclick="exp('p')">Download CSV</button></div><div class="grid two">${t(3)}${t(4)}${t(5)}${t(6)}
  <div class="card"><h3>Orders</h3>Delivered: <b>${dl}</b><br>Failed: <b>${fl}</b><br>Pending: <b>${S.orders.length-dl-fl}</b><div class="row" style="margin-top:8px"><button class="b s" onclick="exp('o')">Download CSV</button><button class="b s" onclick="printPage()">Print / PDF</button></div></div></div>`;
 }
 function dlg(msg,cb,input){const w=document.createElement("div");w.className="mod";w.innerHTML=`<div class="card"><p style="margin-top:0">${esc(msg)}</p>${input?'<input id="dlgi" placeholder="Type here">':""}<div class="row" style="margin-top:12px"><button class="b" id="dlgy">OK</button><button class="b s" id="dlgn">Cancel</button></div></div>`;document.body.appendChild(w);const c=()=>w.remove();w.querySelector("#dlgn").onclick=c;w.querySelector("#dlgy").onclick=()=>{const v=input?w.querySelector("#dlgi").value.trim():true;if(input&&!v)return;c();cb(v)};if(input)w.querySelector("#dlgi").focus()}
@@ -620,7 +638,7 @@ const meds2=o=>o.items.map(i=>i.name+" ×"+i.qty+(i.days?" · "+i.days+" days":"
 function ordTable(){
  const q=ofl.q.toLowerCase().replace(/\s/g,"");
  const l=S.orders.map((o,i)=>({o,i})).filter(({o})=>{const p=pat(o.pid),d=p.date||"";return omatch(o,ofl.s)&&(!ofl.f||d>=ofl.f)&&(!ofl.t||d<=ofl.t)&&(!q||(o.id+p.name+p.mobile+p.pun+(o.doctor||"")+(o.clinic||"")+meds2(o)).toLowerCase().replace(/\s/g,"").includes(q))});
- return `<div class="tw"><table><tr><th>Order</th><th>Date</th><th>Patient</th><th>Mobile</th><th>Location</th><th>Doctor / clinic</th><th>Prescription</th><th>Medicines</th><th>Bill</th><th>Status</th><th>Delivery boy</th><th>Delivered on</th><th></th></tr>${l.map(({o,i})=>{const p=pat(o.pid),lc=p.loc||[];return `<tr><td><b>${o.id}</b></td><td>${esc(p.date||"")}</td><td>${esc(p.name)}<br><span class="mut">${fpun(p)}</span></td><td>${esc(p.mobile)}</td><td>${esc(lc[6]||"")}<br><span class="mut">${esc(lc[5]||"")}, ${esc(lc[3]||"")}, ${esc(lc[1]||"")}</span></td><td>${esc(o.doctor||"—")}<br><span class="mut">${esc(o.clinic||"")}</span></td><td>${esc(o.rx||"")}<br>${tag(rxs(o))}</td><td>${esc(meds2(o)||"Not entered yet")}</td><td>₹${total(o).toFixed(2)}</td><td>${tag(o.status)}</td><td>${esc(o.boy||"—")}</td><td>${o.proof?esc(o.proof.time)+"<br><span class='mut'>"+esc(o.proof.gps)+"</span>"+thumb(o):"—"}</td><td><button class="b s" data-a="open" data-i="${i}">Open</button></td></tr>`}).join("")||'<tr><td colspan="13" class="mut">No orders match.</td></tr>'}</table></div><p class="mut" style="margin:8px 0 0">${l.length} of ${S.orders.length} orders</p>`;
+ return `<div class="tw"><table><tr><th>Order</th><th>Date</th><th>Patient</th><th>Mobile</th><th>Location</th><th>Doctor / clinic</th><th>Prescription</th><th>Medicines</th><th>Bill</th><th>Status</th><th>Delivery boy</th><th>Delivered on</th><th></th></tr>${l.map(({o,i})=>{const p=pat(o.pid),lc=p.loc||[];return `<tr><td><b>${o.id}</b></td><td>${esc(p.date||"")}</td><td>${esc(p.name)}<br><span class="mut">${fpun(p)}</span></td><td>${esc(p.mobile)}</td><td>${esc(lc[6]||"")}${lc[7]?" · "+esc(wl(lc[7])):""}<br><span class="mut">${esc(lc[5]||"")}, ${esc(lc[3]||"")}, ${esc(lc[1]||"")}</span></td><td>${esc(o.doctor||"—")}<br><span class="mut">${esc(o.clinic||"")}</span></td><td>${esc(o.rx||"")}<br>${tag(rxs(o))}</td><td>${esc(meds2(o)||"Not entered yet")}</td><td>₹${total(o).toFixed(2)}</td><td>${tag(o.status)}</td><td>${esc(o.boy||"—")}</td><td>${o.proof?esc(o.proof.time)+"<br><span class='mut'>"+esc(o.proof.gps)+"</span>"+thumb(o):"—"}</td><td><button class="b s" data-a="open" data-i="${i}">Open</button></td></tr>`}).join("")||'<tr><td colspan="13" class="mut">No orders match.</td></tr>'}</table></div><p class="mut" style="margin:8px 0 0">${l.length} of ${S.orders.length} orders</p>`;
 }
 window.ofi=(k,v)=>{ofl[k]=v;$("#ot").innerHTML=ordTable();document.querySelectorAll(".ocard").forEach(c=>c.classList.toggle("on",c.dataset.s==ofl.s));const e=$("#os");if(e)e.value=ofl.s};
 function ordDash(){
@@ -637,7 +655,7 @@ async function saveFile(name,data,type){
 window.printPage=()=>{try{window.print()}catch(e){}toast("If no print window opened, use Download and print from that file")};
 function mkInv(o){S.invoices=S.invoices||[];let v=S.invoices.find(x=>x.oid==o.id);if(v)return v;v={no:"INV-"+new Date().getFullYear()+"-"+String(S.invoices.length+1).padStart(4,"0"),oid:o.id,pid:o.pid,t:new Date().toISOString(),by:user?user.name:"",items:o.items.map(i=>({name:i.name,qty:i.qty,days:i.days||"",price:i.price})),total:total(o)};S.invoices.push(v);return v}
 function invBody(v){const p=pat(v.pid),od=S.orders.find(x=>x.id==v.oid)||{},lc=p.loc||[];
- return `<div class="inv"><div class="invh"><img src="${LOGO}" alt="Ansuman Memorial Trust" style="height:64px"><div style="text-align:right"><h2 style="margin:0">INVOICE</h2><div><b>${v.no}</b></div><div>${ft(v.t)}</div></div></div><div class="invg"><div><b>Patient</b><br>${esc(p.name)}<br>${esc(p.mobile)}<br>Unique no. ${fpun(p)}</div><div><b>Delivery address</b><br>${esc(p.addr||"")}<br>${esc([lc[6],lc[5],lc[3],lc[1],lc[0]].filter(Boolean).join(", "))}</div><div><b>Order</b><br>${v.oid}<br>Doctor: ${esc(od.doctor||"—")}<br>${esc(od.clinic||"")}</div></div><div class="tw"><table><tr><th>#</th><th>Medicine</th><th>Qty</th><th>Days</th><th>Rate</th><th>Amount</th></tr>${v.items.map((i,k)=>`<tr><td>${k+1}</td><td>${esc(i.name)}</td><td>${i.qty}</td><td>${i.days||"—"}</td><td>₹${Number(i.price).toFixed(2)}</td><td>₹${(i.qty*i.price).toFixed(2)}</td></tr>`).join("")}<tr><th colspan="5" style="text-align:right">Total bill value</th><th>₹${v.total.toFixed(2)}</th></tr></table></div><p style="margin-top:14px">Prepared by ${esc(v.by||"Medicine team")}. Medicines are delivered to your home by Ansuman Memorial Trust. No payment is to be collected at delivery.</p></div>`}
+ return `<div class="inv"><div class="invh"><img src="${LOGO}" alt="Ansuman Memorial Trust" style="height:64px"><div style="text-align:right"><h2 style="margin:0">INVOICE</h2><div><b>${v.no}</b></div><div>${ft(v.t)}</div></div></div><div class="invg"><div><b>Patient</b><br>${esc(p.name)}<br>${esc(p.mobile)}<br>Unique no. ${fpun(p)}</div><div><b>Delivery address</b><br>${esc(p.addr||"")}<br>${esc([lc[6],wl(lc[7]),lc[5],lc[3],lc[1],lc[0]].filter(Boolean).join(", "))}</div><div><b>Order</b><br>${v.oid}<br>Doctor: ${esc(od.doctor||"—")}<br>${esc(od.clinic||"")}</div></div><div class="tw"><table><tr><th>#</th><th>Medicine</th><th>Qty</th><th>Days</th><th>Rate</th><th>Amount</th></tr>${v.items.map((i,k)=>`<tr><td>${k+1}</td><td>${esc(i.name)}</td><td>${i.qty}</td><td>${i.days||"—"}</td><td>₹${Number(i.price).toFixed(2)}</td><td>₹${(i.qty*i.price).toFixed(2)}</td></tr>`).join("")}<tr><th colspan="5" style="text-align:right">Total bill value</th><th>₹${v.total.toFixed(2)}</th></tr></table></div><p style="margin-top:14px">Prepared by ${esc(v.by||"Medicine team")}. Medicines are delivered to your home by Ansuman Memorial Trust. No payment is to be collected at delivery.</p></div>`}
 const invDoc=v=>`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${v.no}</title><style>body{font:14px/1.5 Arial,sans-serif;color:#222;max-width:800px;margin:24px auto;padding:0 16px}.invh{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #f89020;padding-bottom:10px}.invg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:6px 8px;text-align:left}th{background:#e4f0fb;color:#0f2a44}@media print{button{display:none}}</style></head><body>${invBody(v)}<p><button onclick="window.print()">Print</button></p></body></html>`;
 const canPhoto=()=>["Super Admin","Delivery Supervisor"].includes(role);
 const proofImg=o=>canPhoto()?(o.proof.img?`<img class="pimg" src="${o.proof.img}" alt="Delivery photo" onclick="zoomImg(this.src)">`:"Photo: "+esc(o.proof.photo)+" (image not stored for older records)<br>"):"Photo: captured ✓<br>";
@@ -656,18 +674,19 @@ let skey=null;const pwShow=new Set();
 function locTree(){
  const rec=(node,path)=>(Array.isArray(node)?node.map(k=>[k,null]):Object.entries(node)).map(([k,ch])=>{const p=[...path,k],lbl=`<span class="tag">${LV[p.length-1]}</span> ${esc(k)}`,btn=`<button class="b d" style="padding:2px 8px;font-size:.75rem" data-a="delloc" data-i="${encodeURIComponent(JSON.stringify(p))}">Delete</button>`;
   if(ch===null)return `<div class="row" style="padding:3px 0 3px 18px;justify-content:space-between"><span>${lbl}</span>${btn}</div>`;
-  return `<details style="margin-left:14px"><summary class="row" style="padding:4px 0;cursor:pointer;justify-content:space-between"><span>${lbl}</span>${btn}</summary>${rec(ch,p)||'<div class="mut" style="padding-left:18px">Nothing added below yet.</div>'}</details>`}).join("");
+  const wr=Array.isArray(ch)?(S.wards[p.join("|")]||[]).map(w=>`<div class="row" style="padding:3px 0 3px 18px;justify-content:space-between"><span><span class="tag or">Ward</span> ${esc(w)}</span><button class="b d" style="padding:2px 8px;font-size:.75rem" data-a="delward" data-i="${encodeURIComponent(JSON.stringify([p.join("|"),w]))}">Delete</button></div>`).join(""):"";
+  return `<details style="margin-left:14px"><summary class="row" style="padding:4px 0;cursor:pointer;justify-content:space-between"><span>${lbl}${Array.isArray(ch)?` <span class="mut" style="font-size:.8rem">${ch.length} villages · ${(S.wards[p.join("|")]||[]).length} wards</span>`:""}</span>${btn}</summary>${(rec(ch,p)+wr)||'<div class="mut" style="padding-left:18px">Nothing added below yet.</div>'}</details>`}).join("");
  return rec(S.loc,[])||'<p class="mut">No locations yet.</p>';
 }
 function locations(){
- return `<h1>Locations</h1><p class="mut">Add every level from State down to Village / Ward. These feed the dropdowns used when registering patients.</p>
+ return `<h1>Locations</h1><p class="mut">Blocks, zones and panchayats of Dharmasala Vidhansabha are already added. Villages and wards are separate: add them here, or type them while registering a patient and they are saved automatically.</p>
  <form class="card" onsubmit="return false"><h3>Add location</h3><div class="grid two"><label class="f">What do you want to add?<select id="ll">${LV.map((l,i)=>`<option value="${i}">${l}</option>`).join("")}</select></label><div id="lp" style="display:contents"></div><label class="f">Name<input id="ln" placeholder="One name, or several separated by commas"></label></div><button class="b" data-a="addloc">Add</button></form>
  <div class="card" style="margin-top:14px"><h3>All locations</h3>${locTree()}</div>`;
 }
 function bindLoc(){
  const sel=$("#ll"),box=$("#lp");
  const kids=vals=>{let n=S.loc;for(const v of vals){n=n[v];if(!n)return[]}return Array.isArray(n)?n:Object.keys(n)};
- const draw=()=>{const L=+sel.value;box.innerHTML=Array.from({length:L},(_,i)=>`<label class="f">${LV[i]}<select class="pl"><option value="">Select ${LV[i].toLowerCase()}</option>${i?"":kids([]).map(k=>`<option>${esc(k)}</option>`).join("")}</select></label>`).join("");
+ const draw=()=>{const L=+sel.value;box.innerHTML=Array.from({length:L==7?6:L},(_,i)=>`<label class="f">${LV[i]}<select class="pl"><option value="">Select ${LV[i].toLowerCase()}</option>${i?"":kids([]).map(k=>`<option>${esc(k)}</option>`).join("")}</select></label>`).join("");
   const P=[...box.querySelectorAll(".pl")];
   P.forEach((s,i)=>s.onchange=()=>{for(let k=i+1;k<P.length;k++)P[k].innerHTML=`<option value="">Select ${LV[k].toLowerCase()}</option>`;if(s.value&&P[i+1])P[i+1].innerHTML=`<option value="">Select ${LV[i+1].toLowerCase()}</option>`+kids(P.slice(0,i+1).map(x=>x.value)).map(k=>`<option>${esc(k)}</option>`).join("")})};
  sel.onchange=draw;draw();

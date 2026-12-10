@@ -139,6 +139,21 @@ const isAdmin = (u) => u.role === "Super Admin";
 // Only the Super Admin sees staff passwords.
 const view = (data, u) => (isAdmin(u) ? data : { ...data, staff: (data.staff || []).map(({ p, ...x }) => x) });
 
+// Adds names from inc that base does not have; never removes or changes anything in base.
+function addOnly(base, inc) {
+  if (Array.isArray(base)) {
+    if (Array.isArray(inc)) for (const x of inc) if (typeof x === "string" && x.trim() && !base.includes(x)) base.push(x.slice(0, 80));
+    return base;
+  }
+  if (base && typeof base === "object" && inc && typeof inc === "object" && !Array.isArray(inc))
+    for (const [k, v] of Object.entries(inc)) {
+      if (k === "__proto__" || k === "constructor" || k.length > 200) continue;
+      if (!(k in base)) { if (v && typeof v === "object") base[k] = addOnly(Array.isArray(v) ? [] : {}, v); }
+      else base[k] = addOnly(base[k], v);
+    }
+  return base;
+}
+
 async function stateApi(req, res, p) {
   if (p === "/api/login" && req.method === "POST") {
     if (blocked(req)) return json(res, 429, { error: "Too many attempts. Please wait 15 minutes." });
@@ -167,7 +182,13 @@ async function stateApi(req, res, p) {
       const db = await getDB();
       if (b.v !== db.v) return json(res, 409, { error: "Changed by someone else", v: db.v, data: view(db.data, u) });
       const d = b.data;
-      if (!isAdmin(u)) { d.staff = db.data.staff; d.loc = db.data.loc; d.settings = db.data.settings; }
+      if (!isAdmin(u)) {
+        d.staff = db.data.staff; d.settings = db.data.settings;
+        // Other staff may only ADD places (villages and wards typed while registering a patient), never remove them.
+        // One exception: the one-time switch to the Dharmasala location list (locV 2).
+        if (!(d.locV === 2 && db.data.locV !== 2)) { d.loc = addOnly(structuredClone(db.data.loc || {}), d.loc); d.locV = db.data.locV; }
+        d.wards = addOnly(structuredClone(db.data.wards || {}), d.wards);
+      }
       else {
         // Passwords are required; at least one Super Admin must stay.
         if (!Array.isArray(d.staff) || !d.staff.some((x) => x.role === "Super Admin") || d.staff.some((x) => !x.u || !x.p))
