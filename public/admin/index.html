@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ansuman Memorial Trust – MediDesk</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💊%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff8ef;--sf:#fff;--ink:#2b1a0b;--mut:#7a5f45;--ln:#f0dcc4;--pri:#c2570a;--pri2:#fdebd3;--acc:#138808;--ok:#1b7a3a;--bad:#c23b3b;--warn:#a8650a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a120a;--sf:#261a10;--ink:#f6ebdd;--mut:#c1a98d;--ln:#4a3320;--pri:#ffa23d;--pri2:#3d2813;--acc:#5bd66a;--ok:#5bd66a;--bad:#ef7b7b;--warn:#f0b43a;color-scheme:dark}button.b{color:#2b1503}}
+:root[data-theme="dark"]{--bg:#1a120a;--sf:#261a10;--ink:#f6ebdd;--mut:#c1a98d;--ln:#4a3320;--pri:#ffa23d;--pri2:#3d2813;--acc:#5bd66a;--ok:#5bd66a;--bad:#ef7b7b;--warn:#f0b43a;color-scheme:dark}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:'Bricolage Grotesque',Figtree,sans-serif;margin:0 0 .5rem;line-height:1.15}
+h1{font-size:1.7rem}h2{font-size:1.25rem}h3{font-size:1rem}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+aside{display:flex;flex-direction:column;background:linear-gradient(180deg,#c2570a,#9c4106);color:#fff;padding:18px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+:root[data-theme="dark"] aside,:root:not([data-theme="light"]) aside{--x:0}
+.brand{font:700 1.3rem 'Bricolage Grotesque',sans-serif;margin-bottom:4px}
+.sub{opacity:.75;font-size:.8rem;margin-bottom:16px}
+aside label{font-size:.8rem;opacity:.8;display:block;margin:8px 0 4px}
+aside select{width:100%;padding:8px;border-radius:8px;border:0;background:#fff;color:#12292b}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;color:#fff;padding:9px 10px;border-radius:8px;font:inherit;cursor:pointer;margin-top:3px}
+nav button:hover{background:rgba(255,255,255,.12)}
+nav button.on{background:#fff;color:#9c4106;font-weight:600}
+main{padding:24px;max-width:1280px;width:100%;min-width:0}
+.grid{display:grid;gap:14px}
+.stats{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:16px}
+.stat b{display:block;font:700 2rem 'Bricolage Grotesque',sans-serif;color:var(--pri)}
+.stat span{color:var(--mut);font-size:.85rem}
+.two{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+label.f{display:block;font-size:.85rem;font-weight:600;margin-bottom:10px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;margin-top:4px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.b{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:9px 14px;font:600 .9rem Figtree,sans-serif;cursor:pointer}
+:root[data-theme="dark"] button.b{color:#2b1503}
+button.b.s{background:var(--pri2);color:var(--pri)}
+button.b.d{background:var(--bad);color:#fff}
+button.b:disabled{opacity:.45;cursor:not-allowed}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--ln);vertical-align:top}
+th{color:var(--mut);font-weight:600}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.75rem;font-weight:600;background:var(--pri2);color:var(--pri)}
+.tag.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.tag.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.tag.warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.phone{max-width:390px;margin:0 auto;border:8px solid var(--ink);border-radius:30px;background:var(--bg);padding:14px;min-height:560px}
+.mut{color:var(--mut)}
+.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;z-index:9}
+.bar{height:10px;border-radius:5px;background:var(--pri);}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 16px}
+:root{--blue:#1f6fb5}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--blue:#6fb6ee}}:root[data-theme="dark"]{--blue:#6fb6ee}
+.chip{background:#fff;border-radius:14px;padding:8px;display:flex;justify-content:center;margin-bottom:14px}.chip img{width:100%;max-width:190px;height:auto;display:block}
+.hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap;border-radius:16px;padding:18px 20px;background:linear-gradient(120deg,var(--pri2),color-mix(in srgb,#2580c7 16%,var(--sf)));border:1px solid var(--ln);margin-bottom:16px}.hero img{width:130px;height:auto;background:#fff;border-radius:12px;padding:6px}.hero h1{color:var(--blue);margin:0 0 4px}
+.card.stat{border-top:4px solid var(--pri)}.card.stat.bl{border-top-color:#2580c7}.stat .ic{font-size:1.4rem;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:var(--pri2);margin-bottom:8px}.stat.bl .ic{background:color-mix(in srgb,#2580c7 18%,transparent)}.stat.bl b{color:var(--blue)}
+nav button .i{display:inline-block;width:1.7em}h1{color:var(--ink)}
+.login{max-width:430px;margin:6vh auto 0}.tb{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin:0 0 16px;position:relative;flex-wrap:wrap}.wm{color:var(--mut)}.wm b{color:var(--ink)}.prof{display:flex;gap:9px;align-items:center;background:var(--sf);border:1px solid var(--ln);border-radius:99px;padding:4px 14px 4px 4px;cursor:pointer;color:var(--ink);font:inherit}.av{width:36px;height:36px;border-radius:50%;background:#c2570a;color:#fff;display:grid;place-items:center;font-weight:700}.av.lg{width:52px;height:52px;font-size:1.2rem}.pn{text-align:left;line-height:1.2}.pn small{display:block;color:var(--mut)}.pm{position:absolute;right:0;top:100%;margin-top:6px;width:min(310px,92vw);z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0 14px}.step{background:var(--sf);border:1px solid var(--ln);border-top:5px solid var(--c);border-radius:14px;padding:12px 8px;text-align:center}.step .ic2{font-size:1.4rem}.step .n{display:block;font:700 1.9rem 'Bricolage Grotesque',sans-serif;color:var(--c)}.step span{color:var(--mut);font-size:.82rem}
+.mod{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:20;padding:16px}.mod .card{max-width:380px;width:100%}.kpi{border-top:4px solid var(--pri)}.kpi b{display:block;font:700 1.7rem 'Bricolage Grotesque',sans-serif;color:var(--pri)}.kpi span{color:var(--mut);font-size:.85rem}.kpi .ic{font-size:1.3rem}
+.ocard.on{box-shadow:0 0 0 2px var(--pri)}
+.inv{color:var(--ink)}.invh{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:3px solid #ff9933;padding-bottom:10px;flex-wrap:wrap}.invg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}
+@media print{aside,.tb,.noprint,.toast{display:none!important}.app{display:block!important}main{padding:0!important;max-width:none}body{background:#fff;color:#000}.card{border:0}}
+.thumb{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--ln);cursor:pointer;margin-top:4px}.pimg{max-width:100%;width:320px;border-radius:12px;border:1px solid var(--ln);cursor:pointer;display:block;margin:6px 0}
+.click{cursor:pointer}.click:hover{box-shadow:0 0 0 2px var(--pri)}
+.login .top{height:8px;border-radius:12px 12px 0 0;background:linear-gradient(90deg,#ff9933 33%,#fff 33% 66%,#138808 66%);border:1px solid var(--ln);border-bottom:0}.login .card{border-radius:0 0 12px 12px}.err{color:var(--bad);min-height:1.2em;font-size:.85rem}
+.menu-btn{display:none}.tw{-webkit-overflow-scrolling:touch}
+@media(max-width:1024px){.app{grid-template-columns:200px minmax(0,1fr)}main{padding:18px}.hero img{width:100px}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}
+ aside{position:sticky;top:0;z-index:8;height:auto;max-height:100vh;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:8px 12px;overflow:auto}
+ aside .chip{margin:0;padding:4px}aside .chip img{max-width:84px!important}
+ .menu-btn{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#9c4106;border:0;border-radius:10px;padding:9px 14px;font:600 .95rem Figtree,sans-serif;cursor:pointer}
+ aside:not(.open)>:not(.chip):not(.menu-btn){display:none}
+ aside.open>nav{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px;margin-top:10px}
+ aside.open>label,aside.open>#reset{width:100%}
+ main{padding:12px}h1{font-size:1.35rem}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat b{font-size:1.6rem}.card{padding:12px}
+ .tb{justify-content:space-between}.pn small{display:none}
+ table{font-size:.8rem}th,td{padding:6px 7px}
+ .phone{border:0;border-radius:0;padding:0;min-height:0;max-width:100%}
+ .pipe{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:14px}.hero img{width:84px}
+ button.b,input,select,textarea{min-height:42px}.login{margin-top:2vh}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+ <div class="chip" style="padding:6px;margin-bottom:12px"><img id="lg" alt="Ansuman Memorial Trust logo" style="max-width:120px"></div><button class="menu-btn" id="mb" aria-expanded="false">☰ Menu</button>
+ <div id="who"></div>
+ 
+ <nav id="nav" aria-label="Sections"></nav>
+ <button class="b s" id="reset" style="margin-top:18px;width:100%">Reset to demo data</button>
+ <div style="margin-top:auto;padding-top:18px"></div>
+</aside>
+<main id="main"></main>
+</div>
+<script>
+const LOC={"Bihar":{"Patna":{"Danapur":{"Danapur Block":{"Zone 1":{"Khagaul":["Khagaul Ward 1","Khagaul Ward 2"],"Shahpur":["Shahpur Village"]},"Zone 2":{"Naubatpur":["Naubatpur Village"]}}}}},
+"West Bengal":{"Nadia":{"Krishnanagar":{"Krishnanagar Block":{"Zone A":{"Dhubulia":["Dhubulia Village"]}}}}}};
+const LV=["State","District","Vidhansabha","Block","Zone","Panchayat","Village / Ward"];
+const ROLES={"Super Admin":["dash","register","orders","invoices","inventory","delivery","reports","track","locations","staff","enquiries"],"Entry Operator":["dash","register","patients"],"Medicine Team":["dash","orders","invoices","inventory"],"Delivery Supervisor":["dash","orders","invoices","reports"],"Delivery Boy":["dash","delivery"],"Accountant":["dash","reports","orders","invoices"]};
+const IC={dash:"📊",register:"📝",patients:"🧑‍🤝‍🧑",orders:"💊",inventory:"📦",delivery:"🛵",reports:"📈",staff:"🔐",track:"🕒",locations:"📍",invoices:"🧾",enquiries:"📞"};
+const NAMES={dash:"Dashboard",register:"Register patient",patients:"Patients",orders:"Prescriptions & orders",inventory:"Inventory",delivery:"Delivery app",reports:"Reports",staff:"Staff & roles",track:"Activity tracking",locations:"Locations",invoices:"Invoices",enquiries:"Website & enquiries"};
+const FLOW=["Pending Verification","Verified","Packed","Assigned","Out for Delivery","Delivered"];
+const boys=()=>S.staff.filter(x=>x.role=="Delivery Boy").map(x=>x.name);
+const today=()=>new Date().toISOString().slice(0,10);
+const seed=()=>({patients:[{id:"P-0001",name:"Sita Devi",mobile:"9876500011",age:62,gender:"Female",loc:["Bihar","Patna","Danapur","Danapur Block","Zone 1","Khagaul","Khagaul Ward 1"],addr:"Near water tank, Khagaul",date:today()}],
+orders:[{id:"MED-2026-0001",pid:"P-0001",doctor:"Dr. A. Sinha",clinic:"City Clinic",rx:"prescription-sita.jpg",status:"Pending Verification",items:[],boy:"",proof:null,log:[["Registered",today()]]}],
+meds:[{id:"M-001",name:"Paracetamol 500 mg",batch:"PA2301",mfr:"Cipla",exp:"2027-08-31",buy:1.2,sell:2,stock:500,min:100},{id:"M-002",name:"Metformin 500 mg",batch:"MF2210",mfr:"Sun Pharma",exp:"2027-03-31",buy:1.8,sell:3,stock:90,min:100},{id:"M-003",name:"Amoxicillin 250 mg",batch:"AM2105",mfr:"Alkem",exp:"2026-10-31",buy:4,sell:6,stock:60,min:50}]});
+/* Shared data: kept on the server (/api/state) so every staff member sees the same patients, orders and stock. */
+let S={staff:[],patients:[],orders:[],meds:[],loc:{}},SV=0,saveT=null,saving=null,dirty=false;
+const save=()=>{dirty=true;clearTimeout(saveT);saveT=setTimeout(flush,250)};
+async function flush(){clearTimeout(saveT);if(saving)await saving;if(!dirty||!user)return;dirty=false;const body=JSON.stringify({v:SV,data:S});
+ saving=(async()=>{try{const r=await fetch("/api/state",{method:"PUT",headers:{"content-type":"application/json"},body});const j=await r.json().catch(()=>({}));
+  if(r.ok)SV=j.v;else if(r.status==409){apply(j);shell();toast("Someone else changed the data at the same moment. The latest data is loaded: please repeat your last step.")}
+  else if(r.status==401)gone();else toast(j.error||"Could not save. Please try again.")}
+ catch(e){dirty=true;toast("No internet. Your change will be saved when the connection is back.");setTimeout(flush,5000)}
+ finally{saving=null;if(dirty)save()}})();return saving}
+function apply(j){SV=j.v;S=j.data||{};if(j.me){user=j.me;role=user.role}
+ if(!S.patients){const k=S.staff,l=S.loc;Object.assign(S,seed());S.staff=k;if(l)S.loc=l;dirty=true}
+ if(!S.loc){S.loc=JSON.parse(JSON.stringify(LOC));dirty=true}
+ S.patients.forEach(p=>{if(!p.pun){p.pun=newPun();dirty=true}});if(dirty)save()}
+function gone(){user=null;sel=null;S={staff:[],patients:[],orders:[],meds:[],loc:{}};shell();toast("Please log in again")}
+async function poll(){if(!user||dirty||saving||document.hidden)return;try{const r=await fetch("/api/state?since="+SV);if(r.status==401)return gone();const j=await r.json();if(j.same||dirty||saving||!user)return;apply(j);
+ const ae=document.activeElement,busy=document.querySelector(".mod")||(ae&&ae.matches&&ae.matches("#main input,#main select,#main textarea"))||view=="register"||skey!=null;if(!busy)shell()}catch(e){}}
+setInterval(poll,20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
+async function upFile(blob,type){const r=await fetch("/api/file",{method:"POST",headers:{"content-type":type},body:blob});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Upload failed");return j.url}
+function toBlob(f,max,q){return new Promise(res=>{const u=URL.createObjectURL(f),im=new Image();im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.onload=()=>{URL.revokeObjectURL(u);const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b),"image/jpeg",q)};im.src=u})}
+async function upRx(f){if(/^image\//.test(f.type)){const b=await toBlob(f,1600,.8);if(b)return {name:f.name,url:await upFile(b,"image/jpeg")}}
+ if(!["application/pdf","image/jpeg","image/png","image/webp"].includes(f.type))throw new Error(f.name+": use a photo (JPG or PNG) or a PDF");if(f.size>10e6)throw new Error(f.name+" is over 10 MB");return {name:f.name,url:await upFile(f,f.type)}}
+const LOGO="/logo.png";
+let user=null,role="Super Admin",view="dash",sel=null;
+function loginView(){return `<div class="login"><div class="top"></div><div class="card"><div style="text-align:center"><div class="chip" style="border:1px solid var(--ln)"><img src="${LOGO}" alt="Ansuman Memorial Trust logo" style="max-width:260px"></div><h1 style="color:var(--blue)">MediDesk</h1><p class="mut">Medicine delivery service of Ansuman Memorial Trust. Log in to continue.</p></div><form onsubmit="return doForm()"><label class="f">Username<input id="lu" autocomplete="username" autocapitalize="off" spellcheck="false"></label><label class="f">Password<input id="lp" type="password" autocomplete="current-password"></label><div class="err" id="le"></div><button class="b" style="width:100%">Login</button></form></div></div>`}
+async function doLogin(u,p){const e=document.getElementById("le"),b=document.querySelector(".login button.b");if(b)b.disabled=true;
+ try{const r=await fetch("/api/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({u:u.trim().toLowerCase(),p})});const j=await r.json().catch(()=>({}));
+  if(!r.ok){if(e)e.textContent=j.error||"Could not log in";return}
+  apply(j);view=ROLES[role][0];sel=null;logAct("Logged in");save();shell();toast("Welcome, "+user.name)}
+ catch(x){if(e)e.textContent="No internet connection. Please try again."}finally{if(b)b.disabled=false}}
+function doForm(){doLogin(document.getElementById("lu").value,document.getElementById("lp").value);return false}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pat=id=>S.patients.find(p=>p.id===id)||{};
+const total=o=>o.items.reduce((a,i)=>a+i.qty*i.price,0);
+const toast=m=>{const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2400)};
+const tag=s=>`<span class="tag ${s=="Delivered"||s=="Verified"?"ok":/Reject|Fail/.test(s)?"bad":/Pending|More/.test(s)?"warn":""}">${esc(s)}</span>`;
+const expired=m=>m.exp<today();
+
+function shell(){
+ const A=document.querySelector("aside");document.querySelector(".app").style.gridTemplateColumns=user?"":"1fr";if(!user){A.style.display="none";$("#main").innerHTML=loginView();return}A.style.display="";$("#lg").src=LOGO;$("#reset").style.display=role=="Super Admin"?"":"none";$("#mb").onclick=()=>{const o=A.classList.toggle("open");$("#mb").setAttribute("aria-expanded",o)};
+ if(!ROLES[role].includes(view))view=ROLES[role][0];
+ $("#nav").innerHTML=ROLES[role].map(v=>`<button class="${v==view?"on":""}" data-v="${v}"><span class="i">${IC[v]}</span>${NAMES[v]}</button>`).join("");
+ const f={dash,register,patients,orders,inventory,delivery,reports,staff,track,locations,invoices,enquiries}[view];
+ $("#main").innerHTML=topbar()+f();
+ if(view=="dash"&&!dkey&&!pkey){const K=role=="Medicine Team"?["mt_pack","mt_ready","mt_handed","low"]:["patients","orders","pending","delivered","low","value"];document.querySelectorAll(".stat:not([data-a])").forEach((c,i)=>{c.dataset.a="dd";c.dataset.i=K[i];c.classList.add("click");c.tabIndex=0;c.setAttribute("role","button")})}
+ if(view=="register")bindReg();if(view=="locations")bindLoc();
+}
+
+$("#nav").onclick=e=>{const b=e.target.closest("[data-v]");if(b){pwShow.clear();ikey=null;document.querySelector("aside").classList.remove("open");view=b.dataset.v;sel=null;EQ=null;dkey=null;pkey=null;pmenu=false;skey=null;shell()}};
+$("#reset").onclick=()=>{if(role!="Super Admin")return;dlg("This deletes every patient, order, invoice and medicine for ALL staff and puts back the demo data. Staff, locations and home page details are kept. Continue?",()=>{const st=S.staff,lc=S.loc,se=S.settings,ac=S.activity;S=seed();S.staff=st;S.loc=lc;S.settings=se;S.activity=ac;dkey=null;pkey=null;S.patients.forEach(p=>{p.pun=newPun()});logAct("Reset all data to demo data");save();shell();toast("Demo data reset")})};
+document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.matches&&e.target.matches(".click"))e.target.click()});
+document.addEventListener("click",e=>{const a=e.target.closest("[data-a]");if(!a)return;act(a.dataset.a,a.dataset.i,a.dataset.j)});
+
+function roleDash(){
+ const rc=(ss,me)=>S.orders.filter(x=>ss.some(s=>x.status==s||(s=="Failed"&&x.status.startsWith("Failed")))&&(!me||x.boy==user.name)).length;
+ const rk=(t,ss,me)=>"f:"+t+"~"+ss.join("|")+(me?"~me":"");
+ const card=(ic,label,n,key,cls)=>`<div class="card stat ${cls||""} click" data-a="dd" data-i="${key}" tabindex="0" role="button"><div class="ic">${ic}</div><b>${n}</b><span>${label}</span></div>`;
+ const step=(ic,label,ss,c)=>`<div class="step click" data-a="dd" data-i="${rk(label,ss)}" tabindex="0" role="button" style="--c:${c}"><div class="ic2">${ic}</div><b class="n">${rc(ss)}</b><span>${label}</span></div>`;
+ const PK=["Pending Verification","Verified"],RD=["Packed"],HD=["Assigned","Out for Delivery","Delivered"],DL=["Delivered"],FL=["Failed"],OUT=["Out for Delivery"],AS=["Assigned"];
+ const low=S.meds.filter(m=>m.stock<=m.min||expired(m)).length;
+ const wl=()=>`<div class="card tw" style="margin-top:14px"><h3>🛵 Delivery boy workload</h3><table><tr><th>Delivery boy</th><th>Assigned</th><th>Out for delivery</th><th>Delivered</th><th>Failed</th></tr>${boys().map(n=>{const c=s=>S.orders.filter(x=>x.boy==n&&(s=="Failed"?x.status.startsWith("Failed"):x.status==s)).length;return `<tr><td>${esc(n)}</td><td>${c("Assigned")}</td><td>${c("Out for Delivery")}</td><td>${c("Delivered")}</td><td>${c("Failed")}</td></tr>`}).join("")||'<tr><td colspan="5" class="mut">No delivery boys added yet.</td></tr>'}</table></div>`;
+ let title,sub,cards="",mid="",extra="";
+ if(role=="Medicine Team"){
+  title="Medicine team dashboard";sub="Track what to pack, what is ready, and what has gone out. Tap any number for the order list.";
+  cards=card("📦","Pending for pack",rc(PK),rk("Pending for pack",PK))+card("🚚","Ready for delivery",rc(RD),rk("Ready for delivery",RD),"bl")+card("🤝","Handed to delivery boys",rc(HD),rk("Handed to delivery boys",HD))+card("⚠️","Low or expired stock",low,"low","bl");
+  mid=`<h3 style="margin:18px 0 0">Order pipeline</h3><div class="pipe">${step("📝","To verify",["Pending Verification"],"#e8a317")}${step("📦","Ready to pack",["Verified"],"#c2570a")}${step("🧾","Packed",RD,"#2580c7")}${step("🛵","With delivery boy",["Assigned","Out for Delivery"],"#8a5cd8")}${step("✅","Delivered",DL,"#1b7a3a")}</div>`;
+  const act2={"Pending Verification":"Verify prescription","Verified":"Pack the order","Packed":"Hand over to delivery boy"};
+  const todo=S.orders.map((x,i)=>({x,i})).filter(y=>act2[y.x.status]).slice(0,6);
+  extra=`<div class="card tw"><h3>📌 Needs your action</h3><table><tr><th>Order</th><th>Patient</th><th>Status</th><th>Next step</th><th></th></tr>${todo.map(y=>`<tr><td>${y.x.id}</td><td>${esc(pat(y.x.pid).name)}</td><td>${tag(y.x.status)}</td><td>${act2[y.x.status]}</td><td><button class="b s" data-a="gorder" data-i="${y.i}">Open</button></td></tr>`).join("")||'<tr><td colspan="5" class="mut">All caught up. No orders waiting.</td></tr>'}</table></div>`+wl()+invReport();
+ }else if(role=="Entry Operator"){
+  title="Entry desk dashboard";sub="Patients you have registered and where their orders stand.";
+  cards=card("🧑‍🤝‍🧑","Total patients",S.patients.length,"patients")+card("🧾","Total orders",S.orders.length,"orders","bl")+card("⏳","Waiting for verification",rc(["Pending Verification"]),rk("Waiting for verification",["Pending Verification"]))+card("❌","Rejected prescriptions",rc(["Rejected"]),rk("Rejected prescriptions",["Rejected"]),"bl");
+  extra=`<div class="card" style="margin-top:14px"><h3>Ready to register a new patient?</h3><button class="b" data-a="goto" data-i="register">📝 Register patient</button></div>`;
+ }else if(role=="Delivery Supervisor"){
+  title="Delivery supervisor dashboard";sub="Assign orders and keep an eye on every delivery boy.";
+  cards=card("📦","Ready to assign",rc(RD),rk("Ready to assign",RD))+card("📋","Assigned",rc(AS),rk("Assigned",AS),"bl")+card("🛵","Out for delivery",rc(OUT),rk("Out for delivery",OUT))+card("✅","Delivered",rc(DL),rk("Delivered",DL),"bl")+card("⚠️","Failed deliveries",rc(FL),rk("Failed deliveries",FL));
+  extra=wl();
+ }else if(role=="Delivery Boy"){
+  title="My deliveries";sub="Your orders for today at a glance.";
+  cards=card("📋","Assigned to me",rc(AS,1),rk("Assigned to me",AS,1))+card("🛵","Out for delivery",rc(OUT,1),rk("Out for delivery",OUT,1),"bl")+card("✅","Delivered",rc(DL,1),rk("Delivered",DL,1))+card("⚠️","Failed",rc(FL,1),rk("Failed deliveries",FL,1),"bl");
+  extra=`<div class="card" style="margin-top:14px"><h3>Ready to deliver?</h3><button class="b" data-a="goto" data-i="delivery">🛵 Open delivery app</button></div>`;
+ }else{
+  title="Accounts dashboard";sub="Delivered orders and the bill value behind them.";
+  const dl=S.orders.filter(x=>x.status=="Delivered");
+  cards=card("✅","Delivered orders",dl.length,"delivered")+card("🧾","Delivered bill value","₹"+dl.reduce((a,x)=>a+total(x),0).toFixed(0),"value","bl")+card("🧑‍🤝‍🧑","Patients served",new Set(dl.map(x=>x.pid)).size,"delivered")+card("⏳","Orders in progress",S.orders.length-dl.length,"pending","bl");
+ }
+ return `<div class="hero"><img src="${LOGO}" alt="Ansuman Memorial Trust"><div><h1>${title}</h1><p class="mut" style="margin:0">${sub}</p></div></div><div class="grid stats">${cards}</div>${mid}${extra}`;
+}
+let dkey=null;
+function dashDetail(){
+ const o=S.orders,k=dkey,del=o.filter(x=>x.status=="Delivered");
+ const ordT=l=>`<div class="card tw"><table><tr><th>Order</th><th>Patient</th><th>Mobile</th><th>Status</th><th>Total</th><th>Delivery boy</th><th></th></tr>${l.map(x=>{const p=pat(x.pid);return `<tr><td>${x.id}</td><td>${esc(p.name)}</td><td>${esc(p.mobile)}</td><td>${tag(x.status)}</td><td>₹${total(x).toFixed(2)}</td><td>${esc(x.boy||"—")}${thumb(x)}</td>${ROLES[role].includes("orders")?`<td><button class="b s" data-a="gorder" data-i="${S.orders.indexOf(x)}">Open</button></td>`:"<td></td>"}</tr>`}).join("")||`<tr><td colspan="7" class="mut">Nothing here yet.</td></tr>`}</table></div>`;
+ let t,b;
+ if(k=="patients"){t="All patients ("+S.patients.length+")";b=`<div class="card tw"><table><tr><th>ID</th><th>Unique no.</th><th>Name</th><th>Mobile</th><th>Age / gender</th><th>Location</th><th>Address</th><th>Registered</th><th>Orders</th><th></th></tr>${S.patients.map(p=>`<tr><td>${p.id}</td><td>${fpun(p)}</td><td>${esc(p.name)}</td><td>${esc(p.mobile)}</td><td>${esc(p.age||"—")} / ${esc(p.gender)}</td><td>${p.loc.join(" › ")}</td><td>${esc(p.addr)}</td><td>${p.date}</td><td>${o.filter(x=>x.pid==p.id).length}</td><td><button class="b s" data-a="prep" data-i="${p.id}">Report</button></td></tr>`).join("")}</table></div>`}
+ else if(k=="mt_pack"){const l=o.filter(x=>["Pending Verification","Verified"].includes(x.status));t="Pending to pack ("+l.length+")";b=ordT(l)}
+ else if(k=="mt_ready"){const l=o.filter(x=>x.status=="Packed");t="Ready for delivery ("+l.length+")";b=ordT(l)}
+ else if(k=="mt_handed"){const l=o.filter(x=>["Assigned","Out for Delivery","Delivered"].includes(x.status));t="Handed to delivery boys ("+l.length+")";b=ordT(l)}
+ else if(k=="orders"){t="All orders ("+o.length+")";b=ordT(o)}
+ else if(k=="pending"){const l=o.filter(x=>x.status!="Delivered");t="Pending orders ("+l.length+")";b=ordT(l)}
+ else if(k=="delivered"){t="Delivered orders ("+del.length+")";b=ordT(del)}
+ else if(k=="value"){t="Delivered value: ₹"+del.reduce((a,x)=>a+total(x),0).toFixed(2);b=ordT(del)}
+ else if(k=="low"){const l=S.meds.filter(m=>m.stock<=m.min||expired(m));t="Low or expired stock ("+l.length+")";b=`<div class="card tw"><table><tr><th>ID</th><th>Medicine</th><th>Batch</th><th>Expiry</th><th>Stock</th><th>Minimum</th><th>Alert</th></tr>${l.map(m=>`<tr><td>${m.id}</td><td>${esc(m.name)}</td><td>${m.batch}</td><td>${m.exp}</td><td>${m.stock}</td><td>${m.min}</td><td>${expired(m)?'<span class="tag bad">Expired</span>':'<span class="tag warn">Reorder</span>'}</td></tr>`).join("")||'<tr><td colspan="7" class="mut">All stock is healthy.</td></tr>'}</table></div>`}
+ else if(k.startsWith("f:")){const [ti,ss,me]=k.slice(2).split("~");const sl=ss.split("|");const l=o.filter(x=>sl.some(s=>x.status==s||(s=="Failed"&&x.status.startsWith("Failed")))&&(!me||x.boy==user.name));t=ti+" ("+l.length+")";b=ordT(l)}
+ else{const s=k.replace("stage:","");const l=o.filter(x=>x.status==s);t=s+" ("+l.length+")";b=ordT(l)}
+ return `<button class="b s" data-a="dback">← Dashboard</button><h1 style="margin-top:12px">${esc(t)}</h1>${b}`;
+}
+function mtDash(){
+ const o=S.orders,c=l=>o.filter(x=>l.includes(x.status)).length;
+ const ver=c(["Pending Verification"]),tp=c(["Verified"]),ready=c(["Packed"]),wb=c(["Assigned","Out for Delivery"]),dn=c(["Delivered"]);
+ const low=S.meds.filter(m=>m.stock<=m.min||expired(m)).length;
+ const nx=o.filter(x=>["Pending Verification","Verified"].includes(x.status));
+ const sm=t=>`<div class="mut" style="font-size:.8rem;margin-top:4px">${t}</div>`;
+ return `<h1>Medicine team dashboard</h1><p class="mut">Tap a card to see the orders behind it.</p>
+ <div class="grid stats"><div class="card stat"><div class="ic">📦</div><b>${ver+tp}</b><span>Pending to pack</span>${sm(ver+" to verify · "+tp+" verified, ready to pack")}</div>
+ <div class="card stat bl"><div class="ic">🚚</div><b>${ready}</b><span>Ready for delivery</span>${sm("Packed, waiting for handover")}</div>
+ <div class="card stat"><div class="ic">🛵</div><b>${wb+dn}</b><span>Handed to delivery boys</span>${sm(wb+" on the way · "+dn+" delivered to patients")}</div>
+ <div class="card stat bl"><div class="ic">⚠️</div><b>${low}</b><span>Low or expired stock</span></div></div>
+ <div class="card tw" style="margin-top:14px"><h2>Next orders to work on</h2><table><tr><th>Order</th><th>Patient</th><th>Status</th><th></th></tr>${nx.map(x=>`<tr><td>${x.id}</td><td>${esc(pat(x.pid).name)}</td><td>${tag(x.status)}</td><td><button class="b s" data-a="gorder" data-i="${o.indexOf(x)}">Open</button></td></tr>`).join("")||'<tr><td colspan="4" class="mut">No orders waiting. New patient entries appear here.</td></tr>'}</table></div>`;
+}
+function dash(){if(pkey)return patientReport();if(dkey)return dashDetail();if(role!="Super Admin")return roleDash();
+ const o=S.orders,c=s=>o.filter(x=>x.status==s).length;
+ const low=S.meds.filter(m=>m.stock<=m.min||expired(m)).length;
+ const rev=o.filter(x=>x.status=="Delivered").reduce((a,x)=>a+total(x),0);
+ const max=Math.max(1,...FLOW.map(c));
+ return `<div class="hero"><img src="${LOGO}" alt="Ansuman Memorial Trust"><div><h1>Welcome, ${esc(user.name)}</h1><p class="mut" style="margin:0">Ansuman Memorial Trust · medicine delivery to every doorstep. Here is today’s overview.</p></div></div>
+ <div class="grid stats"><div class="card stat"><div class="ic">🧑‍🤝‍🧑</div><b>${S.patients.length}</b><span>Total patients</span></div><div class="card stat bl"><div class="ic">🧾</div><b>${o.length}</b><span>Total orders</span></div><div class="card stat"><div class="ic">⏳</div><b>${o.filter(x=>x.status!="Delivered").length}</b><span>Pending orders</span></div><div class="card stat bl"><div class="ic">✅</div><b>${c("Delivered")}</b><span>Delivered</span></div><div class="card stat"><div class="ic">⚠️</div><b>${low}</b><span>Low or expired stock</span></div><div class="card stat bl"><div class="ic">💰</div><b>₹${rev.toFixed(0)}</b><span>Delivered value</span></div></div>
+ <div class="card" style="margin-top:14px"><h2>Orders by stage</h2>${FLOW.map(s=>`<div class="row click" data-a="dd" data-i="stage:${s}" tabindex="0" role="button" style="margin:6px 0;padding:2px 4px;border-radius:8px"><span style="width:150px">${s}</span><div class="bar" style="width:${c(s)/max*60+2}%"></div><b>${c(s)}</b></div>`).join("")}</div>${invReport()}`;
+}
+
+function opts(arr,ph){return `<option value="">${ph}</option>`+arr.map(a=>`<option>${esc(a)}</option>`).join("")}
+function register(){
+ return `<h1>Register patient</h1><p class="mut">Patient ID and order number are created automatically.</p>
+ <form class="card" id="rf" onsubmit="return false"><div class="grid two">
+ <label class="f">Full name<input id="n" required></label><label class="f">Mobile number<input id="m" inputmode="numeric" maxlength="10" required></label>
+ <label class="f">Alternative mobile<input id="m2" inputmode="numeric" maxlength="10"></label><label class="f">Age<input id="a" type="number" min="0" max="120"></label>
+ <label class="f">Gender<select id="g"><option>Female</option><option>Male</option><option>Other</option></select></label>
+ </div>
+ <h3>Location</h3><div class="grid two">${LV.map((l,i)=>`<label class="f">${l}<select class="lv" data-l="${i}" ${i?"disabled":""}>${i?opts([],"Select "+LV[i-1]+" first"):opts(Object.keys(S.loc),"Select state")}</select></label>`).join("")}</div>
+ <label class="f">Full address<textarea id="ad" rows="2"></textarea></label>
+ <h3>Prescription</h3><div class="grid two"><label class="f">Upload image or PDF<input id="rx" type="file" accept="image/*,.pdf" multiple></label><label class="f">Prescription date<input id="rd" type="date" value="${today()}"></label><label class="f">Doctor name<input id="dr"></label><label class="f">Hospital or clinic<input id="cl"></label></div>
+ <label class="f">Remarks<textarea id="rm" rows="2"></textarea></label>
+ <button class="b" id="sv">Save patient & create order</button></form>`;
+}
+function bindReg(){
+ const L=[...document.querySelectorAll(".lv")];
+ const node=i=>{let n=S.loc;for(let k=0;k<i;k++){n=n[L[k].value];if(!n)return null}return n};
+ L.forEach((s,i)=>s.onchange=()=>{for(let k=i+1;k<L.length;k++){L[k].disabled=true;L[k].innerHTML=opts([],"Select "+LV[k-1]+" first")}
+  if(i<6&&s.value){const n=node(i+1);const items=Array.isArray(n)?n:Object.keys(n);L[i+1].disabled=false;L[i+1].innerHTML=opts(items,"Select "+LV[i+1].toLowerCase())}});
+ $("#sv").onclick=async()=>{
+  const n=$("#n").value.trim(),m=$("#m").value.trim();
+  if(!n||!/^\d{10}$/.test(m))return toast("Enter a name and a 10-digit mobile number");
+  if(L.some(s=>!s.value))return toast("Complete every location level");
+  if(!$("#rx").files.length)return toast("Upload at least one prescription");
+  const B=$("#sv");B.disabled=true;B.textContent="Uploading prescription…";let rxf;
+  try{rxf=await Promise.all([...$("#rx").files].map(upRx))}catch(e){B.disabled=false;B.textContent="Save patient & create order";return toast(e.message&&!/fetch/i.test(e.message)?e.message:"Could not upload the prescription. Check the internet and try again.")}
+  const pid="P-"+String(S.patients.length+1).padStart(4,"0"),oid="MED-2026-"+String(S.orders.length+1).padStart(4,"0");
+  const pun=newPun();S.patients.push({id:pid,pun,name:n,mobile:m,age:$("#a").value,gender:$("#g").value,loc:L.map(s=>s.value),addr:$("#ad").value,date:today()});
+  S.orders.push({id:oid,pid,doctor:$("#dr").value,clinic:$("#cl").value,rx:[...$("#rx").files].map(f=>f.name).join(", "),rxf,status:"Pending Verification",items:[],boy:"",proof:null,log:[["Registered by "+role,new Date().toLocaleString()]]});
+  logAct("Registered patient "+pid,oid);save();toast("Saved "+pid+" · unique no. "+fpun({pun})+" · order "+oid);view="patients";shell();
+ };
+}
+function patients(){if(pkey)return patientReport();
+ return `<h1>Patients</h1><div class="card tw"><table><tr><th>ID</th><th>Name</th><th>Mobile</th><th>Panchayat</th><th>Block</th><th>Registered</th><th>Unique no.</th><th></th></tr>${S.patients.map(p=>`<tr><td>${p.id}</td><td>${esc(p.name)}</td><td>${esc(p.mobile)}</td><td>${esc(p.loc[5])}</td><td>${esc(p.loc[3])}</td><td>${p.date}</td><td>${fpun(p)}</td><td><button class="b s" data-a="prep" data-i="${p.id}">Report</button></td></tr>`).join("")}</table></div>`;
+}
+
+function orders(){if(sel==null)return ordDash();return ordersOld()}
+function ordersOld(){
+ const o=sel!=null?S.orders[sel]:null;
+ if(o){const p=pat(o.pid),i0=FLOW.indexOf(o.status),can=["Super Admin","Medicine Team"].includes(role),asg=["Super Admin","Delivery Supervisor","Medicine Team"].includes(role);
+  return `<button class="b s" data-a="back">← All orders</button><h1 style="margin-top:12px">${o.id} ${tag(o.status)}</h1>
+  <div class="grid two"><div class="card"><h3>Patient</h3>${esc(p.name)} · ${esc(p.mobile)}<br><span class="mut">${esc(p.addr)}<br>${p.loc.slice(2).join(" › ")}</span></div>
+  <div class="card"><h3>Prescription</h3>${o.rxf&&o.rxf.length?o.rxf.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">📄 ${esc(x.name)}</a>`).join("<br>"):esc(o.rx)+' <span class="mut">(file not uploaded)</span>'}<br><span class="mut">${esc(o.doctor||"Doctor not entered")} · ${esc(o.clinic||"")}</span><div class="row" style="margin-top:8px">${o.status=="Pending Verification"&&can?`<button class="b" data-a="verify">Verify</button><button class="b d" data-a="reject">Reject</button>`:""}</div></div></div>
+  ${i0>=1&&i0<2&&can?`<div class="card" style="margin-top:14px"><h3>Medicines & bill</h3><div class="row"><select id="mi">${S.meds.map((m,i)=>`<option value="${i}" ${expired(m)||m.stock<1?"disabled":""}>${esc(m.name)} (stock ${m.stock}${expired(m)?", EXPIRED":""})</option>`).join("")}</select><label class="mut">Qty <input id="q" type="number" min="1" value="1" style="width:80px"></label><label class="mut">Days <input id="dy" type="number" min="1" value="7" style="width:80px"></label><button class="b s" data-a="addmed">Add</button></div></div>`:""}
+  ${o.items.length?`<div class="card tw" style="margin-top:14px"><table><tr><th>Medicine</th><th>Qty</th><th>Days</th><th>Price</th><th>Amount</th></tr>${o.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty}</td><td>${i.days||"—"}</td><td>₹${i.price}</td><td>₹${(i.qty*i.price).toFixed(2)}</td></tr>`).join("")}<tr><th colspan="4">Total bill</th><th>₹${total(o).toFixed(2)}</th></tr></table>
+  <div class="row" style="margin-top:10px">${o.status=="Verified"&&can?`<button class="b" data-a="pack">Pack order & create invoice</button>`:""}${o.status=="Packed"&&asg?`<select id="bs">${boys().map(b=>`<option>${b}</option>`).join("")}</select><button class="b" data-a="assign">Confirm handover to delivery boy</button>`:""}${["Packed","Assigned","Out for Delivery","Delivered"].includes(o.status)?`<button class="b s" data-a="invopen" data-i="${o.id}">🧾 View / print invoice</button>`:""}</div></div>`:""}
+  ${o.proof?`<div class="card" style="margin-top:14px"><h3>Delivery proof</h3>${proofImg(o)}GPS: ${esc(o.proof.gps)}<br>Time: ${esc(o.proof.time)} · by ${esc(o.boy)}</div>`:""}
+  <div class="card" style="margin-top:14px"><h3>Audit trail</h3>${o.log.map(l=>`<div class="mut">${esc(l[1])} — ${esc(l[0])}</div>`).join("")}</div>`}
+ return `<h1>Prescriptions & orders</h1><div class="card tw"><table><tr><th>Order</th><th>Patient</th><th>Status</th><th>Total</th><th>Delivery boy</th><th></th></tr>${S.orders.map((o,i)=>`<tr><td>${o.id}</td><td>${esc(pat(o.pid).name)}</td><td>${tag(o.status)}</td><td>₹${total(o).toFixed(2)}</td><td>${esc(o.boy||"—")}</td><td><button class="b s" data-a="open" data-i="${i}">Open</button></td></tr>`).join("")}</table></div>`;
+}
+function logo(o,t){logAct(t,o.id);o.log.push([t+" ("+(user?user.name+", ":"")+role+")",new Date().toLocaleString()])}
+function act(a,i,j){if(a!="prof")pmenu=false;
+ if(a=="goto"){view=i;shell();return}
+ if(a=="prof"){pmenu=!pmenu;shell();return}
+ if(a=="logout"){logAct("Logged out");save();flush().catch(()=>{}).then(()=>fetch("/api/logout",{method:"POST"})).catch(()=>{}).then(()=>{user=null;sel=null;S={staff:[],patients:[],orders:[],meds:[],loc:{}};shell()});return}
+ const o=sel!=null?S.orders[sel]:null;
+ if(a=="back"){sel=null}
+ else if(a=="open"){sel=+i}
+ else if(a=="verify"){o.status="Verified";logo(o,"Prescription verified")}
+ else if(a=="reject"){o.status="Rejected";logo(o,"Prescription rejected")}
+ else if(a=="addmed"){const m=S.meds[+$("#mi").value],q=+$("#q").value;if(q<1||q>m.stock)return toast("Quantity exceeds available stock");o.items.push({name:m.name,qty:q,days:+$("#dy").value||1,price:m.sell,mi:+$("#mi").value});logo(o,"Added "+m.name)}
+ else if(a=="pack"){for(const it of o.items){if(S.meds[it.mi].stock<it.qty)return toast("Not enough stock for "+it.name)}o.items.forEach(it=>S.meds[it.mi].stock-=it.qty);o.status="Packed";const iv=mkInv(o);logo(o,"Packed, invoice "+iv.no+" created")}
+ else if(a=="assign"){o.boy=$("#bs").value;o.status="Assigned";logo(o,"Handed over to "+o.boy)}
+ else if(a=="prep"){pkey=i}
+ else if(a=="pback"){pkey=null}
+ else if(a=="dd"){dkey=i}
+ else if(a=="dback"){dkey=null}
+ else if(a=="gorder"){view="orders";sel=+i;dkey=null}
+ else if(a=="addloc"){const L=+$("#ll").value,P=[...document.querySelectorAll(".pl")].map(s=>s.value);if(P.some(v=>!v))return toast("Choose every level above first");const nm=$("#ln").value.split(",").map(s=>s.trim()).filter(Boolean);if(!nm.length)return toast("Type a name to add");let n=S.loc;for(const v of P)n=n[v];let c=0;nm.forEach(x=>{if(L==6){if(!n.includes(x)){n.push(x);c++}}else if(!(x in n)){n[x]=L==5?[]:{};c++}});if(!c)return toast("Already added");logAct("Added "+LV[L]+": "+nm.join(", "));toast(c+" "+LV[L]+" added")}
+ else if(a=="delloc"){const p=JSON.parse(decodeURIComponent(i));if(S.patients.some(q=>p.every((v,k)=>q.loc[k]==v)))return toast("Patients are registered here, so it can’t be deleted");dlg("Delete "+p[p.length-1]+" and everything under it?",()=>{let n=S.loc;for(let k=0;k<p.length-1;k++)n=n[p[k]];if(Array.isArray(n))n.splice(n.indexOf(p[p.length-1]),1);else delete n[p[p.length-1]];logAct("Deleted "+LV[p.length-1]+": "+p[p.length-1]);save();shell();toast("Deleted")});return}
+ else if(a=="gmanual"){const m=($("#gman").value||"").match(/(-?\d{1,3}\.\d+)[,\s]+(-?\d{1,3}\.\d+)/);if(!m)return toast("Enter latitude and longitude, like 25.5941, 85.1376");const la=+m[1],lo=+m[2];if(Math.abs(la)>90||Math.abs(lo)>180)return toast("Those coordinates are not valid");gpsv[i]=la.toFixed(5)+", "+lo.toFixed(5)+" [entered manually]";const e=$("#gp");if(e)e.textContent=gpsv[i];toast("Coordinates saved");return}
+ else if(a=="invopen"){const od=S.orders.find(x=>x.id==i);if(od){const v=mkInv(od);ikey=v.no;view="invoices"}}
+ else if(a=="invback"){ikey=null}
+ else if(a=="invdl"){const v=(S.invoices||[]).find(x=>x.no==i);if(v)saveFile(v.no+".html",invDoc(v),"text/html");return}
+ else if(a=="pwtoggle"){const x=S.staff[+i];if(x){pwShow.has(x.u)?pwShow.delete(x.u):pwShow.add(x.u)}}
+ else if(a=="pwchange"){const x=S.staff[+i];if(!x)return;dlg("New password for "+x.name+" (at least 4 characters)",v=>{if(v.length<4)return toast("Password needs at least 4 characters");x.p=v;logAct("Changed password for "+x.name);save();shell();toast("Password changed")},true);return}
+ else if(a=="editstaff"){skey=+i}
+ else if(a=="cancelstaff"){skey=null}
+ else if(a=="savestaff"){const x=S.staff[skey];if(!x)return;const n=$("#en").value.trim(),u=$("#eu").value.trim().toLowerCase(),p=$("#ep").value,r=$("#er").value;if(!n||!/^[a-z0-9._]{3,}$/.test(u))return toast("Enter a name and a username (3+ letters or digits)");if(p&&p.length<4)return toast("Password needs at least 4 characters");if(S.staff.some((y,k)=>k!=skey&&y.u==u))return toast("That username is already taken");if(x.role=="Super Admin"&&r!="Super Admin"&&S.staff.filter(y=>y.role=="Super Admin").length<2)return toast("Keep at least one Super Admin");if(x.role=="Delivery Boy"&&r!="Delivery Boy"&&S.orders.some(y=>y.boy==x.name&&["Assigned","Out for Delivery"].includes(y.status)))return toast("Reassign this person’s active deliveries first");const old=x.name,ou=x.u;S.orders.forEach(y=>{if(y.boy==old)y.boy=n});(S.activity||[]).forEach(a2=>{if(a2.u==ou){a2.u=u;a2.name=n}});x.name=n;x.u=u;x.role=r;if(p)x.p=p;if(user.u==ou){user={u,name:n,role:r};role=r;try{localStorage.setItem("medidesk_user",JSON.stringify(user))}catch(e){}if(!ROLES[role].includes(view))view=ROLES[role][0]}logAct("Edited staff "+n+" ("+r+")");skey=null;toast("Staff updated")}
+ else if(a=="savesite"){const v=id=>$("#"+id).value.trim();S.settings={phone:v("wp"),whatsapp:v("ww"),email:v("we"),hours:v("wh"),address:v("wad")};logAct("Updated home page contact details");toast("Home page details saved")}
+ else if(a=="addstaff"){const n=$("#sn").value.trim(),u=$("#su").value.trim().toLowerCase(),p=$("#sp").value,r=$("#sr").value;if(!n||!/^[a-z0-9._]{3,}$/.test(u))return toast("Enter a name and a username (3+ letters or digits)");if(p.length<4)return toast("Password needs at least 4 characters");if(S.staff.some(x=>x.u==u))return toast("That username is already taken");logAct("Added staff "+n+" as "+r);S.staff.push({u,p,name:n,role:r});toast(n+" added as "+r)}
+ else if(a=="delstaff"){const x=S.staff[+i];if(!x)return;if(x.u==user.u)return toast("You can’t delete your own account");if(x.role=="Super Admin"&&S.staff.filter(y=>y.role=="Super Admin").length<2)return toast("Keep at least one Super Admin");if(S.orders.some(y=>y.boy==x.name&&["Assigned","Out for Delivery"].includes(y.status)))return toast("Reassign this person’s active deliveries first");dlg("Delete "+x.name+" ("+x.role+")?",()=>{logAct("Deleted staff "+x.name+" ("+x.role+")");S.staff.splice(+i,1);save();shell();toast("Staff deleted")});return}
+ else if(a=="open_d"){dsel=+i}
+ else if(a=="accept"){const x=S.orders[+i];x.status="Out for Delivery";logo(x,"Delivery accepted");}
+ else if(a=="fail"){const x=S.orders[+i];dlg("Reason for failed delivery (required)",r=>{x.status="Failed: "+r;logo(x,"Delivery failed");save();shell()},true);return}
+ else if(a=="gps"){getGps(+i);return}
+ else if(a=="submit"){submitDel(+i);return}
+ save();shell();
+}
+let dsel=0,gpsv={};
+function getGps(i){
+ const gm=e=>e&&e.code==1?"Location permission is blocked. Allow location for this site in your browser or phone settings, then tap Capture GPS again.":e&&e.code==3?"Location timed out. Move to an open area and try again.":"Location is not available right now.";
+ const ok=p=>{gpsv[i]=p.coords.latitude.toFixed(5)+", "+p.coords.longitude.toFixed(5);const e=$("#gp");if(e)e.textContent=gpsv[i]+" ✓";toast("GPS captured")};
+ const help=m=>{const e=$("#gp");if(e)e.textContent=m;const g=$("#gm");if(g)g.style.display="block"};
+ const e0=$("#gp");if(e0)e0.textContent="Getting location…";
+ if(!navigator.geolocation)return help("This page can’t read the device location.");
+ try{navigator.geolocation.getCurrentPosition(ok,err=>{if(err.code==2||err.code==3){try{navigator.geolocation.getCurrentPosition(ok,e2=>help(gm(e2)),{enableHighAccuracy:false,timeout:15000,maximumAge:60000})}catch(x){help(gm(err))}}else help(gm(err))},{enableHighAccuracy:true,timeout:10000})}catch(x){help("Location is blocked on this page.")}
+}
+function getGpsOld(i){
+ if(!navigator.geolocation)return toast("GPS is not available on this device");
+ navigator.geolocation.getCurrentPosition(p=>{gpsv[i]=p.coords.latitude.toFixed(5)+", "+p.coords.longitude.toFixed(5);$("#gp").textContent=gpsv[i]},()=>toast("Allow location access to capture GPS"),{enableHighAccuracy:true,timeout:10000});
+}
+function submitDel(i){
+ const o=S.orders[i],f=$("#ph").files[0],otp=$("#otp").value;
+ if(!f)return toast("Capture the delivery photo first");
+ if(!gpsv[i])return toast("Capture GPS location first");
+ if(otp!=="1234")return toast("Patient OTP is incorrect (demo OTP: 1234)");
+ if(o.status=="Delivered")return toast("Already confirmed");
+ const g=gpsv[i],sb=document.querySelector('[data-a="submit"]');if(sb){sb.disabled=true;sb.textContent="Uploading photo…"}
+ toBlob(f,900,.7).then(b=>{if(!b)throw new Error("Could not read this photo. Take it again.");return upFile(b,"image/jpeg")}).then(img=>{o.status="Delivered";o.proof={photo:f.name,img,gps:g,time:new Date().toLocaleString()};logo(o,"Delivered with proof"+(/manual/.test(g)?" (GPS entered manually)":""));save();shell();toast("Delivery confirmed")}).catch(e=>{if(sb){sb.disabled=false;sb.textContent="Submit delivery"}toast(e.message&&!/fetch/i.test(e.message)?e.message:"Could not upload the photo. Check the internet and try again.")});return;logo(o,"Delivered with proof"+(/manual/.test(gpsv[i])?" (GPS entered manually)":""));save();shell();toast("Delivery confirmed");
+}
+function delivery(){
+ const mine=role=="Delivery Boy"?user.name:null;
+ const list=S.orders.map((o,i)=>({o,i})).filter(x=>["Assigned","Out for Delivery"].includes(x.o.status)&&(!mine||x.o.boy==mine));
+ const done=S.orders.filter(x=>x.status=="Delivered"&&(!mine||x.boy==mine)).length;
+ return `<h1>Delivery app</h1><p class="mut">Mobile view for delivery boys${mine?" — signed in as "+mine:""}.</p><div class="phone">
+ <div class="row" style="justify-content:space-between"><b>Today’s orders</b><span class="tag ok">${done} delivered</span></div>
+ ${list.length?list.map(({o,i})=>{const p=pat(o.pid);return `<div class="card" style="margin-top:10px"><b>${o.id}</b> ${tag(o.status)}<br>${esc(p.name)} · ${esc(p.mobile)}<br><span class="mut">${esc(p.addr)}, ${esc(p.loc[5])}</span><br>No payment to collect
+ <div class="row" style="margin-top:8px"><a class="b s" style="text-decoration:none;display:inline-block;border-radius:8px;padding:9px 14px" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.addr+" "+p.loc[5]+" "+p.loc[1])}">Navigate</a>
+ ${o.status=="Assigned"?`<button class="b" data-a="accept" data-i="${i}">Accept</button>`:`<button class="b d" data-a="fail" data-i="${i}">Failed</button>`}</div>
+ ${o.status=="Out for Delivery"?`<hr style="border:0;border-top:1px solid var(--ln)"><label class="f">Delivery photo (camera only)<input id="ph" type="file" accept="image/*" capture="environment"></label>
+ <div class="row"><button class="b s" data-a="gps" data-i="${i}">Capture GPS</button><span id="gp" class="mut">${gpsv[i]||"Not captured"}</span></div><div id="gm" style="display:none;margin-top:6px"><p class="mut" style="margin:0 0 6px">Can’t get GPS? Enter the spot’s coordinates from Google Maps (tap and hold the place, then copy the numbers). It will be marked as entered manually.</p><div class="row"><input id="gman" placeholder="25.5941, 85.1376" style="flex:1;min-width:0"><button class="b s" data-a="gmanual" data-i="${i}">Use</button></div></div>
+ <label class="f" style="margin-top:8px">Patient OTP<input id="otp" inputmode="numeric" maxlength="4" placeholder="Demo OTP: 1234"></label>
+ <button class="b" data-a="submit" data-i="${i}" style="width:100%">Submit delivery</button>`:""}</div>`}).join(""):`<p class="mut" style="margin-top:16px">No orders assigned. Orders appear here after the medicine team hands them over.</p>`}</div>`;
+}
+
+function inventory(){
+ return `<h1>Inventory</h1><p class="mut">Expired medicines are blocked from orders.</p><div class="card tw"><table><tr><th>ID</th><th>Medicine</th><th>Batch</th><th>Maker</th><th>Expiry</th><th>Buy</th><th>Sell</th><th>Stock</th><th>Alert</th></tr>${S.meds.map(m=>`<tr><td>${m.id}</td><td>${esc(m.name)}</td><td>${m.batch}</td><td>${esc(m.mfr)}</td><td>${m.exp}</td><td>₹${m.buy}</td><td>₹${m.sell}</td><td>${m.stock}</td><td>${expired(m)?'<span class="tag bad">Expired</span>':m.stock<=m.min?'<span class="tag warn">Reorder</span>':'<span class="tag ok">OK</span>'}</td></tr>`).join("")}</table></div>
+ <div class="card" style="margin-top:14px"><h3>📥 Bulk entry</h3><p class="mut" style="margin-top:0">Paste rows or upload a CSV file (in Excel, use Save as CSV). Columns: Name, Batch, Manufacturer, Expiry (YYYY-MM-DD), Purchase price, Selling price, Quantity, Minimum stock. The same name and batch adds to the existing stock.</p><div class="row" style="margin-bottom:8px"><input type="file" accept=".csv,.txt" onchange="bulkFile(this)" style="max-width:260px"><button class="b s" onclick="bulkTemplate()">Download template</button></div><textarea id="bt" rows="6" placeholder="Paracetamol 500 mg,PA2402,Cipla,2028-01-31,1.2,2,500,100"></textarea><button class="b" style="margin-top:8px" onclick="bulkImport()">Import medicines</button>${bulkReport(S.imports&&S.imports[0])}</div>
+ <form class="card" style="margin-top:14px" onsubmit="return false"><h3>Add stock batch</h3><div class="grid two"><label class="f">Name<input id="mn"></label><label class="f">Batch<input id="mb"></label><label class="f">Manufacturer<input id="mf"></label><label class="f">Expiry<input id="me" type="date"></label><label class="f">Purchase price<input id="mp" type="number" step="0.01"></label><label class="f">Selling price<input id="ms" type="number" step="0.01"></label><label class="f">Quantity<input id="mq" type="number"></label><label class="f">Minimum stock<input id="mm" type="number" value="50"></label></div><button class="b" onclick="addMed()">Add medicine</button></form>`;
+}
+function addMed(){
+ const v=id=>$("#"+id).value;if(!v("mn")||!v("me")||!v("mq")||!v("ms"))return toast("Fill name, expiry, quantity and selling price");
+ S.meds.push({id:"M-"+String(S.meds.length+1).padStart(3,"0"),name:v("mn"),batch:v("mb"),mfr:v("mf"),exp:v("me"),buy:+v("mp"),sell:+v("ms"),stock:+v("mq"),min:+v("mm")});logAct("Added stock: "+v("mn"));save();shell();toast("Medicine added");
+}
+
+function csv(name,rows){const txt=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");return saveFile(name,txt,"text/csv");const b=new Blob([rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n")],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click()}
+function by(k){const m={};S.patients.forEach(p=>{m[p.loc[k]]=(m[p.loc[k]]||0)+1});return Object.entries(m)}
+window.exp=k=>{if(k=="o2")csv("prescriptions-and-orders.csv",[["Order","Date","Patient","Unique no.","Mobile","State","District","Vidhansabha","Block","Zone","Panchayat","Village/Ward","Address","Doctor","Clinic","Prescription file","Prescription status","Medicines","Bill","Order status","Delivery boy","Delivered on","GPS"],...S.orders.map(o=>{const p=pat(o.pid),l=p.loc||[];return [o.id,p.date,p.name,fpun(p),p.mobile,...[0,1,2,3,4,5,6].map(k=>l[k]||""),p.addr,o.doctor||"",o.clinic||"",o.rx,rxs(o),meds2(o),total(o).toFixed(2),o.status,o.boy||"",o.proof?o.proof.time:"",o.proof?o.proof.gps:""]})]);else if(k=="i")csv("inventory-report.csv",[["ID","Medicine","Batch","Manufacturer","Expiry","Purchase","Selling","Stock","Minimum","Status"],...S.meds.map(m=>[m.id,m.name,m.batch,m.mfr,m.exp,m.buy,m.sell,m.stock,m.min,m.exp<today()?"Expired":m.stock<=m.min?"Low stock":"OK"])]);else if(k=="t")csv("activity-log.csv",[["Time","User","Name","Role","Action","Order"],...(S.activity||[]).map(a=>[ft(a.t),a.u,a.name,a.role,a.action,a.ref])]);else if(k=="p")csv("patient-wise-report.csv",[["Unique no.","Patient","Mobile","Order","Date","Medicine","Qty","Days","Status"],...S.orders.flatMap(o=>{const p=pat(o.pid);return o.items.length?o.items.map(i=>[fpun(p),p.name,p.mobile,o.id,dateOf(o),i.name,i.qty,i.days||"",o.status]):[[fpun(p),p.name,p.mobile,o.id,dateOf(o),"","","",o.status]]})]);else if(k=="o")csv("orders.csv",[["Order","Patient","Status","Total","Delivery boy"],...S.orders.map(o=>[o.id,pat(o.pid).name,o.status,total(o),o.boy])]);else csv("patients-by-"+LV[k]+".csv",[[LV[k],"Patients"],...by(k)])};
+function logAct(action,ref){S.activity=S.activity||[];S.activity.push({t:new Date().toISOString(),u:user?user.u:"",name:user?user.name:"",role:role,action,ref:ref||""});if(S.activity.length>2000)S.activity.shift()}
+let tf={u:"",d:""};
+const ft=t=>new Date(t).toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+const ld=t=>new Date(t).toLocaleDateString("en-CA");
+function logTable(){
+ const l=(S.activity||[]).filter(a=>(!tf.u||a.u==tf.u)&&(!tf.d||ld(a.t)==tf.d)).slice().reverse();
+ return `<div class="tw" style="max-height:420px;overflow:auto"><table><tr><th>Date & time</th><th>User</th><th>Role</th><th>What they did</th><th>Order</th></tr>${l.slice(0,300).map(a=>`<tr><td>${ft(a.t)}</td><td>${esc(a.name)}<br><span class="mut">${esc(a.u)}</span></td><td><span class="tag">${esc(a.role)}</span></td><td>${esc(a.action)}</td><td>${esc(a.ref||"—")}</td></tr>`).join("")||'<tr><td colspan="5" class="mut">No activity recorded for this filter yet.</td></tr>'}</table></div>${l.length>300?'<p class="mut">Showing the latest 300. Download the CSV for everything.</p>':""}`;
+}
+window.tfi=(k,v)=>{tf[k]=v;$("#lt").innerHTML=logTable()};
+function track(){
+ const A=S.activity||[],td0=ld(new Date());
+ return `<h1>Activity tracking</h1><p class="mut">Every login and action by every user, with date and time. Recording started with this update.</p>
+ <div class="card tw"><h3>User summary</h3><table><tr><th>User</th><th>Role</th><th>Actions done</th><th>Today</th><th>Last login</th><th>Last activity</th></tr>${S.staff.map(x=>{const a=A.filter(y=>y.u==x.u),li=[...a].reverse().find(y=>y.action=="Logged in"),la=a[a.length-1];return `<tr><td>${esc(x.name)}<br><span class="mut">${esc(x.u)}</span></td><td><span class="tag">${esc(x.role)}</span></td><td><b>${a.filter(y=>y.action!="Logged in"&&y.action!="Logged out").length}</b></td><td>${a.filter(y=>ld(y.t)==td0).length}</td><td>${li?ft(li.t):"—"}</td><td>${la?ft(la.t)+"<br><span class='mut'>"+esc(la.action)+"</span>":"—"}</td></tr>`}).join("")}</table></div>
+ <div class="card" style="margin-top:14px"><h3>Detailed log</h3><div class="grid two"><label class="f">User<select onchange="tfi('u',this.value)"><option value="">All users</option>${S.staff.map(x=>`<option value="${esc(x.u)}" ${tf.u==x.u?"selected":""}>${esc(x.name)} (${esc(x.role)})</option>`).join("")}</select></label><label class="f">Date<input type="date" value="${tf.d}" onchange="tfi('d',this.value)"></label></div><div id="lt">${logTable()}</div><button class="b s" style="margin-top:10px" onclick="exp('t')">Download CSV</button></div>`;
+}
+let pkey=null,pmenu=false;
+function topbar(){
+ const ini=user.name.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase(),first=esc(user.name.split(" ")[0]);
+ return `<div class="tb"><div class="wm">Welcome, <b>${first}</b> 👋</div><button class="prof" data-a="prof" aria-expanded="${pmenu}" aria-label="Open profile"><span class="av">${esc(ini)}</span><span class="pn"><b>${esc(user.name)}</b><small>${esc(role)}</small></span></button>${pmenu?`<div class="pm card"><div class="row"><span class="av lg">${esc(ini)}</span><div><b>${esc(user.name)}</b><br><span class="tag">${esc(role)}</span></div></div><p class="mut" style="margin:12px 0 4px">Username: <b style="color:var(--ink)">${esc(user.u)}</b></p><p class="mut" style="margin:0 0 12px">You can open: ${ROLES[role].map(x=>NAMES[x]).join(", ")}</p><button class="b d" data-a="logout" style="width:100%">Log out</button></div>`:""}</div>`;
+}
+const fpun=p=>String(p.pun||"").replace(/(\d{4})(?=\d)/g,"$1 ");
+function newPun(){let n;do{n="9"+String(Math.floor(Math.random()*1e11)).padStart(11,"0")}while(S.patients.some(p=>p.pun==n));return n}
+const dateOf=o=>o.proof?o.proof.time:(o.log[0]?o.log[0][1]:"");
+function ptable(q){
+ q=(q||"").toLowerCase().replace(/\s/g,"");
+ const l=S.patients.filter(p=>!q||(p.name+p.mobile+p.pun+p.id).toLowerCase().replace(/\s/g,"").includes(q));
+ return `<div class="tw"><table><tr><th>Unique no.</th><th>Patient</th><th>Mobile</th><th>Times delivered</th><th>Medicines taken</th><th>Last delivery</th><th></th></tr>${l.map(p=>{const dl=S.orders.filter(o=>o.pid==p.id&&o.status=="Delivered");const names=[...new Set(dl.flatMap(o=>o.items.map(i=>i.name)))];return `<tr><td>${fpun(p)}</td><td>${esc(p.name)}</td><td>${esc(p.mobile)}</td><td><b>${dl.length}</b></td><td>${esc(names.join(", ")||"—")}</td><td>${esc(dl.length?dateOf(dl[dl.length-1]):"—")}</td><td><button class="b s" data-a="prep" data-i="${p.id}">Report</button></td></tr>`}).join("")||'<tr><td colspan="7" class="mut">No patient found.</td></tr>'}</table></div>`;
+}
+window.psearch=v=>{$("#pt").innerHTML=ptable(v)};
+function patientReport(){
+ const p=S.patients.find(x=>x.id==pkey);if(!p){pkey=null;return ""}
+ const os=S.orders.filter(o=>o.pid==p.id),dl=os.filter(o=>o.status=="Delivered");
+ const sum={};dl.forEach(o=>o.items.forEach(i=>{const s=sum[i.name]||(sum[i.name]={t:0,q:0,d:0});s.t++;s.q+=i.qty;s.d+=(i.days||0)}));
+ return `<div class="row"><button class="b s" data-a="pback">← Back</button><button class="b s" onclick="printPage()">Print report</button></div>
+ <h1 style="margin-top:12px">${esc(p.name)}</h1>
+ <div class="grid stats"><div class="card stat"><div class="ic">🪪</div><b style="font-size:1.35rem">${fpun(p)}</b><span>Unique patient number</span></div><div class="card stat bl"><div class="ic">🛵</div><b>${dl.length}</b><span>Times medicine delivered</span></div><div class="card stat"><div class="ic">💊</div><b>${Object.keys(sum).length}</b><span>Different medicines</span></div><div class="card stat bl"><div class="ic">🧾</div><b>${os.length}</b><span>Total orders</span></div></div>
+ <div class="card" style="margin-top:14px"><h3>Patient details</h3>${p.id} · ${esc(p.mobile)} · ${esc(p.age||"age not entered")} · ${esc(p.gender)}<br><span class="mut">${esc(p.addr)}<br>${p.loc.join(" › ")}<br>Registered on ${p.date}</span></div>
+ <div class="card tw" style="margin-top:14px"><h3>Medicines taken (delivered orders)</h3><table><tr><th>Medicine</th><th>Times given</th><th>Total quantity</th><th>Total days covered</th></tr>${Object.entries(sum).map(([n,s])=>`<tr><td>${esc(n)}</td><td>${s.t}</td><td>${s.q}</td><td>${s.d}</td></tr>`).join("")||'<tr><td colspan="4" class="mut">No medicine delivered to this patient yet.</td></tr>'}</table></div>
+ <div class="card tw" style="margin-top:14px"><h3>Full history</h3><table><tr><th>Date</th><th>Order</th><th>Medicine</th><th>Qty</th><th>Days</th><th>Status</th></tr>${os.map(o=>o.items.length?o.items.map(i=>`<tr><td>${esc(dateOf(o))}</td><td>${o.id}</td><td>${esc(i.name)}</td><td>${i.qty}</td><td>${i.days||"—"}</td><td>${tag(o.status)}</td></tr>`).join(""):`<tr><td>${esc(dateOf(o))}</td><td>${o.id}</td><td class="mut">Medicines not entered yet</td><td>—</td><td>—</td><td>${tag(o.status)}</td></tr>`).join("")}</table></div>`;
+}
+function reports(){if(pkey)return patientReport();
+ const t=(k)=>`<div class="card"><h3>${LV[k]}-wise patients</h3>${by(k).map(([a,b])=>`<div class="row" style="justify-content:space-between"><span>${esc(a)}</span><b>${b}</b></div>`).join("")}<button class="b s" style="margin-top:8px" onclick="exp(${k})">Download CSV</button></div>`;
+ const dl=S.orders.filter(o=>o.status=="Delivered").length,fl=S.orders.filter(o=>o.status.startsWith("Failed")).length;
+ return `<h1>Reports</h1><p class="mut">CSV opens in Excel. Use Print to save any page as PDF.</p><div class="card" style="margin-bottom:14px"><h3>Patient-wise report</h3><input id="ps" placeholder="Search by name, mobile or unique number" oninput="psearch(this.value)" style="margin-bottom:10px"><div id="pt">${ptable("")}</div><button class="b s" style="margin-top:10px" onclick="exp('p')">Download CSV</button></div><div class="grid two">${t(1)}${t(2)}${t(3)}${t(5)}
+ <div class="card"><h3>Orders</h3>Delivered: <b>${dl}</b><br>Failed: <b>${fl}</b><br>Pending: <b>${S.orders.length-dl-fl}</b><div class="row" style="margin-top:8px"><button class="b s" onclick="exp('o')">Download CSV</button><button class="b s" onclick="printPage()">Print / PDF</button></div></div></div>`;
+}
+function dlg(msg,cb,input){const w=document.createElement("div");w.className="mod";w.innerHTML=`<div class="card"><p style="margin-top:0">${esc(msg)}</p>${input?'<input id="dlgi" placeholder="Type here">':""}<div class="row" style="margin-top:12px"><button class="b" id="dlgy">OK</button><button class="b s" id="dlgn">Cancel</button></div></div>`;document.body.appendChild(w);const c=()=>w.remove();w.querySelector("#dlgn").onclick=c;w.querySelector("#dlgy").onclick=()=>{const v=input?w.querySelector("#dlgi").value.trim():true;if(input&&!v)return;c();cb(v)};if(input)w.querySelector("#dlgi").focus()}
+function parseCSV(t){const rows=[];let r=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==","||ch=="\t"){r.push(c.trim());c=""}else if(ch=="\n"||ch=="\r"){if(ch=="\r"&&t[i+1]=="\n")i++;r.push(c.trim());c="";if(r.some(x=>x))rows.push(r);r=[]}else c+=ch}r.push(c.trim());if(r.some(x=>x))rows.push(r);return rows}
+window.bulkFile=el=>{const f=el.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{$("#bt").value=rd.result};rd.readAsText(f)};
+window.bulkTemplate=()=>csv("medicine-bulk-template.csv",[["Name","Batch","Manufacturer","Expiry (YYYY-MM-DD)","Purchase price","Selling price","Quantity","Minimum stock"],["Paracetamol 500 mg","PA2402","Cipla","2028-01-31","1.2","2","500","100"]]);
+window.bulkImport=()=>{
+ const rows=parseCSV($("#bt").value);if(!rows.length)return toast("Paste or upload your medicine list first");
+ let add=0,upd=0;const bad=[];
+ rows.forEach((r,k)=>{if(k==0&&/name/i.test(r[0]))return;const [name,batch,mfr,exp,buy,sell,qty,min]=r,n=k+1;
+  if(!name)return bad.push("Row "+n+": medicine name is missing");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(exp||"")||isNaN(new Date(exp)))return bad.push("Row "+n+" ("+name+"): expiry must look like 2028-01-31");
+  if(!(+sell>0))return bad.push("Row "+n+" ("+name+"): selling price is missing");
+  if(qty===undefined||qty===""||!(+qty>=0))return bad.push("Row "+n+" ("+name+"): quantity is missing");
+  const ex=S.meds.find(m=>m.name.toLowerCase()==name.toLowerCase()&&(m.batch||"")==(batch||""));
+  if(ex){ex.stock+=+qty;ex.sell=+sell;ex.exp=exp;upd++}else{S.meds.push({id:"M-"+String(S.meds.length+1).padStart(3,"0"),name,batch:batch||"",mfr:mfr||"",exp,buy:+buy||0,sell:+sell,stock:+qty,min:+min||50});add++}});
+ S.imports=S.imports||[];S.imports.unshift({t:new Date().toISOString(),by:user.name,add,upd,bad});S.imports=S.imports.slice(0,10);
+ logAct("Bulk stock entry: "+add+" added, "+upd+" updated, "+bad.length+" skipped");save();shell();toast(add+" added, "+upd+" updated, "+bad.length+" skipped");
+};
+function bulkReport(r){if(!r)return "";return `<div style="margin-top:12px"><b>Last import report</b><p class="mut" style="margin:4px 0">${ft(r.t)} by ${esc(r.by)}</p><div class="row"><span class="tag ok">${r.add} added</span><span class="tag">${r.upd} updated</span><span class="tag ${r.bad.length?"bad":"ok"}">${r.bad.length} skipped</span></div>${r.bad.length?`<ul class="mut">${r.bad.map(b=>`<li>${esc(b)}</li>`).join("")}</ul>`:""}</div>`}
+function invReport(){
+ const t=today(),soon=new Date(Date.now()+90*864e5).toISOString().slice(0,10);
+ const ex=S.meds.filter(m=>m.exp<t),sn=S.meds.filter(m=>m.exp>=t&&m.exp<=soon),lo=S.meds.filter(m=>m.stock<=m.min&&m.exp>=t);
+ const units=S.meds.reduce((a,m)=>a+m.stock,0),last=S.imports&&S.imports[0];
+ const att=[...ex.map(m=>[m,"Expired","bad"]),...sn.map(m=>[m,"Expires within 90 days","warn"]),...lo.map(m=>[m,"Low stock","warn"])];
+ return `<div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">📋 Inventory report</h2><button class="b s" onclick="exp('i')">Download CSV</button></div><div class="grid stats" style="margin:12px 0">${[["💊","Medicines",S.meds.length],["📦","Units in stock",units],["⏰","Expiring in 90 days",sn.length],["🚫","Expired",ex.length],["⚠️","Low stock",lo.length]].map(x=>`<div class="card kpi"><div class="ic">${x[0]}</div><b>${x[2]}</b><span>${x[1]}</span></div>`).join("")}</div><div class="tw"><table><tr><th>Medicine</th><th>Batch</th><th>Expiry</th><th>Stock</th><th>Alert</th></tr>${att.map(([m,l,c])=>`<tr><td>${esc(m.name)}</td><td>${esc(m.batch)}</td><td>${m.exp}</td><td>${m.stock}</td><td><span class="tag ${c}">${l}</span></td></tr>`).join("")||'<tr><td colspan="5" class="mut">Stock looks healthy.</td></tr>'}</table></div>${last?`<p class="mut" style="margin:12px 0 0">Last bulk entry: ${ft(last.t)} by ${esc(last.by)} · ${last.add} added, ${last.upd} updated, ${last.bad.length} skipped</p>`:""}</div>`;
+}
+let ofl={q:"",s:"",f:"",t:""};
+const rxs=o=>o.status=="Pending Verification"?"Pending Verification":o.status=="Rejected"?"Rejected":"Verified";
+const omatch=(o,s)=>!s||(s=="pending"&&o.status=="Pending Verification")||(s=="verified"&&o.status=="Verified")||(s=="packed"&&o.status=="Packed")||(s=="assigned"&&o.status=="Assigned")||(s=="out"&&o.status=="Out for Delivery")||(s=="delivered"&&o.status=="Delivered")||(s=="rejected"&&o.status=="Rejected")||(s=="failed"&&o.status.startsWith("Failed"));
+const meds2=o=>o.items.map(i=>i.name+" ×"+i.qty+(i.days?" · "+i.days+" days":"")).join("; ");
+function ordTable(){
+ const q=ofl.q.toLowerCase().replace(/\s/g,"");
+ const l=S.orders.map((o,i)=>({o,i})).filter(({o})=>{const p=pat(o.pid),d=p.date||"";return omatch(o,ofl.s)&&(!ofl.f||d>=ofl.f)&&(!ofl.t||d<=ofl.t)&&(!q||(o.id+p.name+p.mobile+p.pun+(o.doctor||"")+(o.clinic||"")+meds2(o)).toLowerCase().replace(/\s/g,"").includes(q))});
+ return `<div class="tw"><table><tr><th>Order</th><th>Date</th><th>Patient</th><th>Mobile</th><th>Location</th><th>Doctor / clinic</th><th>Prescription</th><th>Medicines</th><th>Bill</th><th>Status</th><th>Delivery boy</th><th>Delivered on</th><th></th></tr>${l.map(({o,i})=>{const p=pat(o.pid),lc=p.loc||[];return `<tr><td><b>${o.id}</b></td><td>${esc(p.date||"")}</td><td>${esc(p.name)}<br><span class="mut">${fpun(p)}</span></td><td>${esc(p.mobile)}</td><td>${esc(lc[6]||"")}<br><span class="mut">${esc(lc[5]||"")}, ${esc(lc[3]||"")}, ${esc(lc[1]||"")}</span></td><td>${esc(o.doctor||"—")}<br><span class="mut">${esc(o.clinic||"")}</span></td><td>${esc(o.rx||"")}<br>${tag(rxs(o))}</td><td>${esc(meds2(o)||"Not entered yet")}</td><td>₹${total(o).toFixed(2)}</td><td>${tag(o.status)}</td><td>${esc(o.boy||"—")}</td><td>${o.proof?esc(o.proof.time)+"<br><span class='mut'>"+esc(o.proof.gps)+"</span>"+thumb(o):"—"}</td><td><button class="b s" data-a="open" data-i="${i}">Open</button></td></tr>`}).join("")||'<tr><td colspan="13" class="mut">No orders match.</td></tr>'}</table></div><p class="mut" style="margin:8px 0 0">${l.length} of ${S.orders.length} orders</p>`;
+}
+window.ofi=(k,v)=>{ofl[k]=v;$("#ot").innerHTML=ordTable();document.querySelectorAll(".ocard").forEach(c=>c.classList.toggle("on",c.dataset.s==ofl.s));const e=$("#os");if(e)e.value=ofl.s};
+function ordDash(){
+ const C=[["","📋","All orders"],["pending","📝","Prescription pending"],["verified","✔️","Verified, to pack"],["packed","🧾","Packed"],["assigned","📋","Assigned"],["out","🛵","Out for delivery"],["delivered","✅","Delivered"],["rejected","❌","Rejected"],["failed","⚠️","Failed"]];
+ return `<h1>Prescriptions & orders</h1><p class="mut">Every order with its prescription, medicines, bill, delivery and proof. Tap a card to filter, or Open an order for the full trail.</p>
+ <div class="grid stats">${C.map(([k,ic,l])=>`<div class="card kpi click ocard ${ofl.s==k?"on":""}" data-s="${k}" onclick="ofi('s','${k}')"><div class="ic">${ic}</div><b>${S.orders.filter(o=>omatch(o,k)).length}</b><span>${l}</span></div>`).join("")}</div>
+ <div class="card" style="margin-top:14px"><div class="grid two"><label class="f">Search<input placeholder="Order no., patient, mobile, unique no., doctor or medicine" value="${esc(ofl.q)}" oninput="ofi('q',this.value)"></label><label class="f">Status<select id="os" onchange="ofi('s',this.value)">${C.map(([k,ic,l])=>`<option value="${k}" ${ofl.s==k?"selected":""}>${l}</option>`).join("")}</select></label><label class="f">From date<input type="date" value="${ofl.f}" onchange="ofi('f',this.value)"></label><label class="f">To date<input type="date" value="${ofl.t}" onchange="ofi('t',this.value)"></label></div><div id="ot">${ordTable()}</div><button class="b s" style="margin-top:10px" onclick="exp('o2')">Download full report (CSV)</button></div>`;
+}
+async function saveFile(name,data,type){
+ let d=null;try{d=window.claude&&await window.claude.use("downloads")}catch(e){}
+ if(d){try{await d.save({filename:name,data});return}catch(e){toast(e&&e.code=="declined"?"Download cancelled":"Could not save the file here");return}}
+ try{const b=new Blob([data],{type:type||"text/plain"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click()}catch(e){toast("Download is not available here")}
+}
+window.printPage=()=>{try{window.print()}catch(e){}toast("If no print window opened, use Download and print from that file")};
+function mkInv(o){S.invoices=S.invoices||[];let v=S.invoices.find(x=>x.oid==o.id);if(v)return v;v={no:"INV-"+new Date().getFullYear()+"-"+String(S.invoices.length+1).padStart(4,"0"),oid:o.id,pid:o.pid,t:new Date().toISOString(),by:user?user.name:"",items:o.items.map(i=>({name:i.name,qty:i.qty,days:i.days||"",price:i.price})),total:total(o)};S.invoices.push(v);return v}
+function invBody(v){const p=pat(v.pid),od=S.orders.find(x=>x.id==v.oid)||{},lc=p.loc||[];
+ return `<div class="inv"><div class="invh"><img src="${LOGO}" alt="Ansuman Memorial Trust" style="height:64px"><div style="text-align:right"><h2 style="margin:0">INVOICE</h2><div><b>${v.no}</b></div><div>${ft(v.t)}</div></div></div><div class="invg"><div><b>Patient</b><br>${esc(p.name)}<br>${esc(p.mobile)}<br>Unique no. ${fpun(p)}</div><div><b>Delivery address</b><br>${esc(p.addr||"")}<br>${esc([lc[6],lc[5],lc[3],lc[1],lc[0]].filter(Boolean).join(", "))}</div><div><b>Order</b><br>${v.oid}<br>Doctor: ${esc(od.doctor||"—")}<br>${esc(od.clinic||"")}</div></div><div class="tw"><table><tr><th>#</th><th>Medicine</th><th>Qty</th><th>Days</th><th>Rate</th><th>Amount</th></tr>${v.items.map((i,k)=>`<tr><td>${k+1}</td><td>${esc(i.name)}</td><td>${i.qty}</td><td>${i.days||"—"}</td><td>₹${Number(i.price).toFixed(2)}</td><td>₹${(i.qty*i.price).toFixed(2)}</td></tr>`).join("")}<tr><th colspan="5" style="text-align:right">Total bill value</th><th>₹${v.total.toFixed(2)}</th></tr></table></div><p style="margin-top:14px">Prepared by ${esc(v.by||"Medicine team")}. Medicines are delivered to your home by Ansuman Memorial Trust. No payment is to be collected at delivery.</p></div>`}
+const invDoc=v=>`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${v.no}</title><style>body{font:14px/1.5 Arial,sans-serif;color:#222;max-width:800px;margin:24px auto;padding:0 16px}.invh{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #ff9933;padding-bottom:10px}.invg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:6px 8px;text-align:left}th{background:#fdebd3}@media print{button{display:none}}</style></head><body>${invBody(v)}<p><button onclick="window.print()">Print</button></p></body></html>`;
+const canPhoto=()=>["Super Admin","Delivery Supervisor"].includes(role);
+const proofImg=o=>canPhoto()?(o.proof.img?`<img class="pimg" src="${o.proof.img}" alt="Delivery photo" onclick="zoomImg(this.src)">`:"Photo: "+esc(o.proof.photo)+" (image not stored for older records)<br>"):"Photo: captured ✓<br>";
+const thumb=o=>canPhoto()&&o.proof&&o.proof.img?`<br><img class="thumb" src="${o.proof.img}" alt="Delivery photo" onclick="zoomImg(this.src)">`:"";
+window.zoomImg=src=>{const w=document.createElement("div");w.className="mod";w.innerHTML=`<div class="card" style="max-width:min(92vw,640px);text-align:center"><img src="${src}" alt="Delivery photo" style="max-width:100%;border-radius:10px"><div style="margin-top:10px"><button class="b">Close</button></div></div>`;w.onclick=e=>{if(e.target==w||e.target.tagName=="BUTTON")w.remove()};document.body.appendChild(w)};
+function shrink(f){return new Promise(res=>{const r=new FileReader();r.onerror=()=>res("");r.onload=()=>{const im=new Image();im.onerror=()=>res("");im.onload=()=>{const s=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);try{res(c.toDataURL("image/jpeg",0.6))}catch(e){res("")}};im.src=r.result};r.readAsDataURL(f)})}
+let ikey=null,iq="";
+function invTable(){const q=iq.toLowerCase().replace(/\s/g,"");const l=(S.invoices||[]).slice().reverse().filter(v=>{const p=pat(v.pid);return !q||(v.no+v.oid+p.name+p.mobile).toLowerCase().replace(/\s/g,"").includes(q)});return `<div class="tw"><table><tr><th>Invoice</th><th>Date</th><th>Order</th><th>Patient</th><th>Items</th><th>Amount</th><th></th></tr>${l.map(v=>{const p=pat(v.pid);return `<tr><td><b>${v.no}</b></td><td>${ft(v.t)}</td><td>${v.oid}</td><td>${esc(p.name)}<br><span class="mut">${esc(p.mobile)}</span></td><td>${v.items.length}</td><td>₹${v.total.toFixed(2)}</td><td><div class="row"><button class="b s" data-a="invopen" data-i="${v.oid}">View</button><button class="b s" data-a="invdl" data-i="${v.no}">Download</button></div></td></tr>`}).join("")||'<tr><td colspan="7" class="mut">No invoices yet. They appear when an order is packed.</td></tr>'}</table></div>`}
+window.isearch=v=>{iq=v;$("#it").innerHTML=invTable()};
+function invoices(){
+ S.orders.forEach(o=>{if(["Packed","Assigned","Out for Delivery","Delivered"].includes(o.status)&&o.items.length)mkInv(o)});save();
+ if(ikey){const v=(S.invoices||[]).find(x=>x.no==ikey);if(v)return `<div class="row noprint"><button class="b s" data-a="invback">← All invoices</button><button class="b" onclick="printPage()">🖨 Print</button><button class="b s" data-a="invdl" data-i="${v.no}">⬇ Download</button></div><div class="card" style="margin-top:12px">${invBody(v)}</div>`;ikey=null}
+ return `<h1>Invoices</h1><p class="mut">An invoice is created automatically when an order is packed. Every invoice is saved in this list.</p><div class="card"><label class="f">Search<input placeholder="Invoice no., order, patient or mobile" oninput="isearch(this.value)" value="${esc(iq)}"></label><div id="it">${invTable()}</div></div>`;
+}
+let skey=null;const pwShow=new Set();
+function locTree(){
+ const rec=(node,path)=>(Array.isArray(node)?node.map(k=>[k,null]):Object.entries(node)).map(([k,ch])=>{const p=[...path,k],lbl=`<span class="tag">${LV[p.length-1]}</span> ${esc(k)}`,btn=`<button class="b d" style="padding:2px 8px;font-size:.75rem" data-a="delloc" data-i="${encodeURIComponent(JSON.stringify(p))}">Delete</button>`;
+  if(ch===null)return `<div class="row" style="padding:3px 0 3px 18px;justify-content:space-between"><span>${lbl}</span>${btn}</div>`;
+  return `<details style="margin-left:14px"><summary class="row" style="padding:4px 0;cursor:pointer;justify-content:space-between"><span>${lbl}</span>${btn}</summary>${rec(ch,p)||'<div class="mut" style="padding-left:18px">Nothing added below yet.</div>'}</details>`}).join("");
+ return rec(S.loc,[])||'<p class="mut">No locations yet.</p>';
+}
+function locations(){
+ return `<h1>Locations</h1><p class="mut">Add every level from State down to Village / Ward. These feed the dropdowns used when registering patients.</p>
+ <form class="card" onsubmit="return false"><h3>Add location</h3><div class="grid two"><label class="f">What do you want to add?<select id="ll">${LV.map((l,i)=>`<option value="${i}">${l}</option>`).join("")}</select></label><div id="lp" style="display:contents"></div><label class="f">Name<input id="ln" placeholder="One name, or several separated by commas"></label></div><button class="b" data-a="addloc">Add</button></form>
+ <div class="card" style="margin-top:14px"><h3>All locations</h3>${locTree()}</div>`;
+}
+function bindLoc(){
+ const sel=$("#ll"),box=$("#lp");
+ const kids=vals=>{let n=S.loc;for(const v of vals){n=n[v];if(!n)return[]}return Array.isArray(n)?n:Object.keys(n)};
+ const draw=()=>{const L=+sel.value;box.innerHTML=Array.from({length:L},(_,i)=>`<label class="f">${LV[i]}<select class="pl"><option value="">Select ${LV[i].toLowerCase()}</option>${i?"":kids([]).map(k=>`<option>${esc(k)}</option>`).join("")}</select></label>`).join("");
+  const P=[...box.querySelectorAll(".pl")];
+  P.forEach((s,i)=>s.onchange=()=>{for(let k=i+1;k<P.length;k++)P[k].innerHTML=`<option value="">Select ${LV[k].toLowerCase()}</option>`;if(s.value&&P[i+1])P[i+1].innerHTML=`<option value="">Select ${LV[i+1].toLowerCase()}</option>`+kids(P.slice(0,i+1).map(x=>x.value)).map(k=>`<option>${esc(k)}</option>`).join("")})};
+ sel.onchange=draw;draw();
+}
+function editForm(){const x=S.staff[skey];return `<form class="card" onsubmit="return false" style="border-color:var(--pri);margin-bottom:14px"><h3>Edit ${esc(x.name)}</h3><div class="grid two"><label class="f">Full name<input id="en" value="${esc(x.name)}"></label><label class="f">Username<input id="eu" value="${esc(x.u)}" autocapitalize="off"></label><label class="f">New password<input id="ep" placeholder="Leave blank to keep the current one"></label><label class="f">Role<select id="er">${Object.keys(ROLES).map(r=>`<option ${r==x.role?"selected":""}>${r}</option>`).join("")}</select></label></div><div class="row"><button class="b" data-a="savestaff">Save changes</button><button class="b s" data-a="cancelstaff">Cancel</button></div></form>`}
+function staff(){
+ return `<h1>Staff & roles</h1><p class="mut">Add, edit or remove staff and choose the role that decides what they can open.</p>
+ ${skey!=null&&S.staff[skey]?editForm():""}
+ <form class="card" onsubmit="return false"><h3>Add staff</h3><div class="grid two"><label class="f">Full name<input id="sn"></label><label class="f">Username<input id="su" autocapitalize="off"></label><label class="f">Password<input id="sp"></label><label class="f">Role<select id="sr">${Object.keys(ROLES).map(r=>`<option>${r}</option>`).join("")}</select></label></div><button class="b" data-a="addstaff">Add staff</button></form>
+ <div class="card tw" style="margin-top:14px"><h3>All staff (${S.staff.length})</h3><table><tr><th>Name</th><th>Username</th><th>Role</th><th>Password</th><th></th></tr>${S.staff.map((x,i)=>`<tr><td>${esc(x.name)}</td><td>${esc(x.u)}</td><td><span class="tag">${esc(x.role)}</span></td><td>${pwShow.has(x.u)?'<code>'+esc(x.p)+'</code>':'••••••'}<div class="row" style="margin-top:4px"><button class="b s" style="padding:2px 8px;font-size:.75rem" data-a="pwtoggle" data-i="${i}">${pwShow.has(x.u)?"Hide":"Show"}</button><button class="b s" style="padding:2px 8px;font-size:.75rem" data-a="pwchange" data-i="${i}">Change</button></div></td><td><div class="row"><button class="b s" data-a="editstaff" data-i="${i}">Edit</button>${x.u==user.u?'<span class="mut">You</span>':`<button class="b d" data-a="delstaff" data-i="${i}">Delete</button>`}</div></td></tr>`).join("")}</table></div>
+ <div class="card tw" style="margin-top:14px"><h3>What each role can open</h3><table><tr><th>Role</th><th>Access</th></tr>${Object.entries(ROLES).map(([r,v])=>`<tr><td>${r}</td><td>${v.map(x=>NAMES[x]).join(", ")}</td></tr>`).join("")}</table></div>`;
+}
+function staffOld(){
+ return `<h1>Staff & roles</h1><div class="card tw"><table><tr><th>Role</th><th>Access</th></tr>${Object.entries(ROLES).map(([r,v])=>`<tr><td>${r}</td><td>${v.map(x=>NAMES[x]).join(", ")}</td></tr>`).join("")}</table></div>
+ <p class="mut">State, district and block admins would be limited to their own area once a real backend is connected.</p>`;
+}
+let EQ=null;
+function enquiries(){
+ if(EQ===null){EQ=[];fetch("/api/enquiries").then(r=>r.json()).then(j=>{EQ=j.list||[];if(view=="enquiries")shell()}).catch(()=>{})}
+ const st=S.settings||{},nw=EQ.filter(q=>q.status=="New").length;
+ return `<h1>Website & enquiries</h1><p class="mut">Call-back requests from the home page and its chat assistant. The contact details at the bottom show on the home page.</p>
+ <div class="card tw"><h3>Call-back requests (${EQ.length}${nw?", "+nw+" new":""})</h3><table><tr><th>Received</th><th>Name</th><th>Mobile</th><th>Area</th><th>Need</th><th>Message</th><th>Status</th><th></th></tr>${EQ.map((q,i)=>`<tr><td>${ft(q.t)}<br><span class="tag">${q.source=="chat"?"💬 Chat":"Form"}</span></td><td>${esc(q.name)}</td><td><a href="tel:${esc(q.mobile)}">${esc(q.mobile)}</a></td><td>${esc(q.area||"—")}</td><td>${esc(q.need||"—")}</td><td>${esc(q.msg||"")}${q.chat?`<details><summary class="click">Chat transcript</summary>${q.chat.map(m=>`<div class="mut"><b>${m[0]=="u"?"Visitor":"Assistant"}:</b> ${esc(m[1])}</div>`).join("")}</details>`:""}</td><td><select onchange="eqSet(${i},this.value)" style="min-width:120px">${["New","Called","Registered","Closed"].map(s=>`<option ${q.status==s?"selected":""}>${s}</option>`).join("")}</select></td><td><button class="b d" style="padding:2px 8px;font-size:.75rem" onclick="eqDel(${i})">Delete</button></td></tr>`).join("")||'<tr><td colspan="8" class="mut">No requests yet.</td></tr>'}</table></div>
+ <form class="card" style="margin-top:14px" onsubmit="return false"><h3>Contact details on the home page</h3><div class="grid two"><label class="f">Phone<input id="wp" value="${esc(st.phone||"")}" inputmode="tel"></label><label class="f">WhatsApp number<input id="ww" value="${esc(st.whatsapp||"")}" placeholder="10-digit mobile" inputmode="tel"></label><label class="f">Email<input id="we" value="${esc(st.email||"")}" type="email"></label><label class="f">Office hours<input id="wh" value="${esc(st.hours||"")}" placeholder="Mon–Sat, 9 am – 6 pm"></label></div><label class="f">Address<textarea id="wad" rows="2">${esc(st.address||"")}</textarea></label><div class="row"><button class="b" data-a="savesite">Save details</button><a class="b s" href="/" target="_blank" rel="noopener" style="text-decoration:none">View home page</a></div></form>`;
+}
+async function eqPatch(b){try{const r=await fetch("/api/enquiries",{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify(b)});const j=await r.json();if(!r.ok)throw 0;EQ=j.list;shell()}catch(e){toast("Could not update. Please try again.")}}
+window.eqSet=(i,s)=>{const q=EQ[i];if(q){logAct("Enquiry from "+q.name+" marked "+s);save();eqPatch({id:q.id,status:s,note:q.note||""})}};
+window.eqDel=i=>{const q=EQ[i];if(q)dlg("Delete the request from "+q.name+"?",()=>eqPatch({id:q.id,del:true}))};
+async function boot(){$("#main").innerHTML='<p class="mut" style="padding:40px;text-align:center">Loading MediDesk…</p>';try{const r=await fetch("/api/state");if(r.ok)apply(await r.json())}catch(e){}shell()}
+boot();
+</script>
+
+<!-- L R TECHNOLOGY credit -->
+<style>
+#lr-credit{margin:0;padding:14px 12px;background:#0a1a3b;color:#c3d0ee;text-align:center;font:500 13px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;clear:both;position:relative;z-index:1}
+#lr-credit a{text-decoration:none}
+#lr-credit .lrb{font-weight:800;letter-spacing:.04em;background:linear-gradient(90deg,#7aa7ff,#c9a6ff,#3fe08f);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+#lr-credit .lrw{font-weight:700;color:#3fe08f}
+#lr-credit a:hover{filter:brightness(1.2)}
+@media print{#lr-credit{display:none!important}}
+</style>
+<footer id="lr-credit">Designed &amp; Developed by <a class="lrb" href="https://www.lrtechnology.in" target="_blank" rel="noopener">L R TECHNOLOGY</a></footer>
+</body>
+</html>
