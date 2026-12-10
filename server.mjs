@@ -144,9 +144,10 @@ async function stateApi(req, res, p) {
     if (blocked(req)) return json(res, 429, { error: "Too many attempts. Please wait 15 minutes." });
     const b = (await readJSON(req, 10e3)) || {};
     const db = await getDB();
-    const u = (db.data.staff || []).find((x) => x.u === clip(b.u, 60).toLowerCase());
+    const q = clip(b.u, 60).toLowerCase();
+    const u = (db.data.staff || []).find((x) => x.u === q || String(x.sid || "").toLowerCase() === q);
     if (!u || !same(u.p, String(b.p ?? ""))) { failed(req); return json(res, 401, { error: "Wrong username or password" }); }
-    return json(res, 200, { me: { u: u.u, name: u.name, role: u.role }, v: db.v, data: view(db.data, u) }, { "Set-Cookie": await makeCookie(req, u) });
+    return json(res, 200, { me: { u: u.u, sid: u.sid, name: u.name, role: u.role }, v: db.v, data: view(db.data, u) }, { "Set-Cookie": await makeCookie(req, u) });
   }
   if (p === "/api/logout" && req.method === "POST")
     return json(res, 200, { ok: true }, { "Set-Cookie": `${COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${secureFlag(req)}` });
