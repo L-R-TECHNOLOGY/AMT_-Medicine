@@ -97,6 +97,7 @@ body.mob .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .mh1{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
 .mh1 img{width:48px;height:48px;background:#fff;border-radius:15px;padding:4px;object-fit:contain;box-shadow:0 6px 16px rgba(0,0,0,.2)}
 .mt{flex:1;min-width:0}.mt small{opacity:.85;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600}.mt b{display:block;font:700 1.3rem/1.2 'Bricolage Grotesque',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mback{flex:none;width:46px;height:46px;border-radius:15px;border:0;background:rgba(255,255,255,.22);color:#fff;font:700 1.5rem/1 Figtree,sans-serif;cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.15)}.mback:active{transform:scale(.94)}
 .mav{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(255,255,255,.18);color:#fff;font:700 1rem Figtree,sans-serif;cursor:pointer}
 .mdate{margin-top:12px;opacity:.92;font-size:.88rem;position:relative;z-index:1}
 .mpm{position:absolute;right:14px;top:calc(74px + env(safe-area-inset-top,0px));z-index:6;background:var(--sf);color:var(--ink);border-radius:18px;padding:16px;width:260px;box-shadow:0 18px 44px rgba(0,0,0,.35)}
@@ -402,7 +403,8 @@ function logo(o,t){logAct(t,o.id);o.log.push([t+" ("+(user?user.name+", ":"")+ro
 function act(a,i,j){if(a!="prof")pmenu=false;
  if(a=="goto"){view=i;shell();return}
  if(a=="prof"){pmenu=!pmenu;shell();return}
- if(a=="mtab"){view=i;dsel=null;window.scrollTo(0,0);shell();return}
+ if(a=="mtab"){if(i==view)return;if(i!="dash")history[history.state&&history.state.m?"replaceState":"pushState"]({m:i},"");else if(history.state&&history.state.m){history.back();return}view=i;dsel=null;pmenu=false;window.scrollTo(0,0);shell();return}
+ if(a=="mback"){if(history.state&&history.state.m)history.back();else{view="dash";dsel=null;pmenu=false;shell()}return}
  if(a=="logout"){logAct("Logged out");save();flush().catch(()=>{}).then(()=>fetch("/api/logout",{method:"POST"})).catch(()=>{}).then(()=>{user=null;sel=null;S={staff:[],patients:[],orders:[],meds:[],loc:{}};shell()});return}
  const o=sel!=null?S.orders[sel]:null;
  if(a=="back"){sel=null}
@@ -462,13 +464,15 @@ function submitDel(i){
 /* ---------- Delivery Boy phone app ---------- */
 window.mPhoto=(el,i)=>{const f=el.files[0];if(!f)return;mph[i]=f;shell()};
 const pillOf=s=>s=="Assigned"?'<span class="pill as">New</span>':s=="Out for Delivery"?'<span class="pill ow">On the way</span>':s=="Delivered"?'<span class="pill dn">Delivered</span>':'<span class="pill fl">Failed</span>';
+window.addEventListener("popstate",e=>{if(!document.body.classList.contains("mob"))return;view=(e.state&&e.state.m)||"dash";dsel=null;pmenu=false;window.scrollTo(0,0);shell()});
 function mobApp(){
  if(!["dash","delivery","done"].includes(view))view="dash";
  const me=user.name,mine=S.orders.map((o,i)=>({o,i})).filter(x=>x.o.boy==me),td=ld(new Date());
  const act=mine.filter(x=>["Assigned","Out for Delivery"].includes(x.o.status)),nAs=act.filter(x=>x.o.status=="Assigned").length,nOw=act.length-nAs;
  const dn=mine.filter(x=>x.o.status=="Delivered"),dnT=dn.filter(x=>{const t=delAt(x.o);return t&&ld(t)==td}).length,fl=mine.filter(x=>x.o.status.startsWith("Failed"));
  const hr=new Date().getHours(),g=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening",first=esc(me.split(" ")[0]),ini=esc(me.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase());
- const head=`<header class="mh"><div class="mh1"><img src="${LOGO}" alt="Ansuman Memorial Trust"><div class="mt"><small>MediDesk · Delivery</small><b>${g}, ${first} 👋</b></div><button class="mav" data-a="prof" aria-label="Profile" aria-expanded="${pmenu}">${ini}</button></div><div class="mdate">📅 ${new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})}</div></header>
+ const home=view=="dash",ttl=view=="delivery"?["My deliveries",act.length+" active"]:["Completed",dn.length+" delivered"];
+ const head=`<header class="mh"><div class="mh1">${home?`<img src="${LOGO}" alt="Ansuman Memorial Trust">`:`<button class="mback" data-a="mback" aria-label="Back to home">←</button>`}<div class="mt"><small>${home?"MediDesk · Delivery":esc(ttl[1])}</small><b>${home?g+", "+first+" 👋":ttl[0]}</b></div><button class="mav" data-a="prof" aria-label="Profile" aria-expanded="${pmenu}">${ini}</button></div><div class="mdate">📅 ${new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})}</div></header>
  ${pmenu?`<div class="mpm"><b style="font-size:1.05rem">${esc(me)}</b><div class="mut" style="font-size:.85rem;margin:2px 0 10px">Delivery Boy · ${esc(user.sid||user.u)}</div><div class="mut" style="font-size:.85rem;margin-bottom:12px">Delivered so far: <b style="color:var(--ink)">${dn.length}</b></div><button class="b d" data-a="logout" style="width:100%">Log out</button></div>`:""}`;
  let body="";
  if(view=="dash"){
@@ -480,10 +484,10 @@ function mobApp(){
   <div class="mcard" style="margin-top:14px"><b>💡 At every door</b><div class="mut" style="font-size:.9rem;margin-top:4px">1. Take a photo of the handover · 2. Capture GPS · 3. Ask the patient for the OTP. No payment is collected.</div></div>`;
  }else if(view=="delivery"){
   const ow=act.filter(x=>x.o.status=="Out for Delivery"),selI=(ow.find(x=>x.i===dsel)||ow[0]||{}).i;
-  body=`<div class="msec" style="margin-top:2px"><h3 style="color:#fff">My deliveries</h3><span class="pill" style="background:rgba(255,255,255,.9);color:#1e40af">${act.length} active</span></div>${act.length?act.sort((a,b)=>(b.o.status=="Out for Delivery")-(a.o.status=="Out for Delivery")).map(x=>mCard(x,x.i===selI)).join(""):`<div class="mcard mempty"><div>📭</div><b>No deliveries right now</b>Orders appear here after the medicine team hands them over.</div>`}`;
+  body=`${act.length?act.sort((a,b)=>(b.o.status=="Out for Delivery")-(a.o.status=="Out for Delivery")).map(x=>mCard(x,x.i===selI)).join(""):`<div class="mcard mempty"><div>📭</div><b>No deliveries right now</b>Orders appear here after the medicine team hands them over.</div>`}`;
  }else{
   const hist=[...dn,...fl].map(x=>({...x,t:delAt(x.o)||""})).sort((a,b)=>String(b.t).localeCompare(String(a.t)));
-  body=`<div class="msec" style="margin-top:2px"><h3 style="color:#fff">Completed</h3><span class="pill" style="background:rgba(255,255,255,.9);color:#166534">${dn.length} delivered</span></div>${hist.length?hist.map(x=>{const p=pat(x.o.pid),f=x.o.status.startsWith("Failed");return `<div class="mcard mhist ${f?"f":""}"><div class="ic3">${f?"⚠️":"✅"}</div><div style="flex:1;min-width:0"><div class="mrow"><b>${esc(p.name)}</b>${pillOf(x.o.status)}</div><div class="mut" style="font-size:.85rem">${x.o.id} · ${esc((p.loc||[])[6]||(p.loc||[])[5]||"")}</div><div class="mut" style="font-size:.85rem">${f?esc(x.o.status.replace(/^Failed:\s*/,"Reason: ")):x.t?dmy(x.t)+" · "+new Date(x.t).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}):esc(dateOf(x.o))}</div></div></div>`}).join(""):`<div class="mcard mempty"><div>🗂️</div><b>Nothing here yet</b>Your completed deliveries will be listed here.</div>`}`;
+  body=`${hist.length?hist.map(x=>{const p=pat(x.o.pid),f=x.o.status.startsWith("Failed");return `<div class="mcard mhist ${f?"f":""}"><div class="ic3">${f?"⚠️":"✅"}</div><div style="flex:1;min-width:0"><div class="mrow"><b>${esc(p.name)}</b>${pillOf(x.o.status)}</div><div class="mut" style="font-size:.85rem">${x.o.id} · ${esc((p.loc||[])[6]||(p.loc||[])[5]||"")}</div><div class="mut" style="font-size:.85rem">${f?esc(x.o.status.replace(/^Failed:\s*/,"Reason: ")):x.t?dmy(x.t)+" · "+new Date(x.t).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}):esc(dateOf(x.o))}</div></div></div>`}).join(""):`<div class="mcard mempty"><div>🗂️</div><b>Nothing here yet</b>Your completed deliveries will be listed here.</div>`}`;
  }
  const nav=[["dash","🏠","Home",0],["delivery","🛵","Deliveries",act.length],["done","✅","Done",0]].map(([v,ic,l,n])=>`<button class="${view==v?"on":""}" data-a="mtab" data-i="${v}"><i>${ic}</i>${l}${n?`<span class="nb">${n}</span>`:""}</button>`).join("");
  return head+`<div class="mbody">${body}</div><nav class="mnav" aria-label="Delivery app">${nav}</nav>`;
